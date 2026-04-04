@@ -1,6 +1,6 @@
 import { createRouter as createVueRouter, createWebHistory } from 'vue-router';
 
-const Home = () => import('@/core/home/home.vue');
+const Home = () => import('@/dashboard/Dashboard.vue');
 const Error = () => import('@/core/error/error.vue');
 import account from '@/router/account';
 import admin from '@/router/admin';

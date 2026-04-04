@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        wallet — identified by phone number (E.164).
+        Holds no balance directly; balance truth lives in ledger_entry.
+        version provides optimistic locking on every debit/credit.
+    -->
+    <changeSet id="20260404000001-1" author="kelvin">
+        <createTable tableName="wallet">
+            <column name="phone_number" type="varchar(20)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="status" type="varchar(20)" defaultValue="ACTIVE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="version" type="bigint" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_date" type="timestamp"/>
+            <column name="last_modified_by" type="varchar(50)"/>
+            <column name="last_modified_date" type="timestamp"/>
+        </createTable>
+    </changeSet>
+
+    <!--
+        wallet_balance — cached balance per wallet per currency.
+        Updated atomically inside the same transaction that appends a ledger_entry.
+        Reconciled nightly against ledger_entry SUM to detect discrepancies.
+        encrypted_cached_balance: AES-256-GCM — format: <IV_base64>:<ciphertext_base64>
+    -->
+    <changeSet id="20260404000001-2" author="kelvin">
+        <createTable tableName="wallet_balance">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="wallet_phone_number" type="varchar(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="currency" type="varchar(10)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="encrypted_cached_balance" type="text">
+                <constraints nullable="false"/>
+            </column>
+            <column name="version" type="bigint" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addUniqueConstraint
+            tableName="wallet_balance"
+            columnNames="wallet_phone_number, currency"
+            constraintName="ux_wallet_balance_phone_currency"/>
+
+        <addForeignKeyConstraint
+            baseTableName="wallet_balance"
+            baseColumnNames="wallet_phone_number"
+            constraintName="fk_wallet_balance_wallet"
+            referencedTableName="wallet"
+            referencedColumnNames="phone_number"
+            onDelete="CASCADE"/>
+    </changeSet>
+
+    <!--
+        ledger_entry — immutable, append-only.
+        The application role must only be granted INSERT (no UPDATE, no DELETE).
+        Reversals are new REVERSAL entries with opposite direction — never deletions.
+
+        encrypted_amount:       AES-256-GCM BigDecimal (always positive)
+        encrypted_balance_after: AES-256-GCM running balance snapshot — used for
+                                 tamper-detection in nightly reconciliation.
+        idempotency_key:        UNIQUE — prevents double-posting on retries.
+    -->
+    <changeSet id="20260404000001-3" author="kelvin">
+        <createTable tableName="ledger_entry">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="wallet_phone_number" type="varchar(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="currency" type="varchar(10)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="entry_type" type="varchar(20)">
+                <constraints nullable="false"/>
+            </column>
+            <!-- CREDIT or DEBIT -->
+            <column name="direction" type="varchar(6)">
+                <constraints nullable="false"/>
+            </column>
+            <!-- AES-256-GCM encrypted NUMERIC(19,4): <IV_base64>:<ciphertext_base64> -->
+            <column name="encrypted_amount" type="text">
+                <constraints nullable="false"/>
+            </column>
+            <!-- Running balance snapshot after this entry — reconciliation anchor -->
+            <column name="encrypted_balance_after" type="text">
+                <constraints nullable="false"/>
+            </column>
+            <!-- Unique per request — prevents double-posting on retry -->
+            <column name="idempotency_key" type="varchar(64)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="ux_ledger_idempotency_key"/>
+            </column>
+            <!-- Optional link to an external entity (e.g. payment instruction) -->
+            <column name="reference_id" type="varchar(64)"/>
+            <column name="created_at" type="timestamp">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addForeignKeyConstraint
+            baseTableName="ledger_entry"
+            baseColumnNames="wallet_phone_number"
+            constraintName="fk_ledger_entry_wallet"
+            referencedTableName="wallet"
+            referencedColumnNames="phone_number"/>
+
+        <!-- Index for efficient history queries: wallet + currency + time -->
+        <createIndex tableName="ledger_entry" indexName="idx_ledger_entry_wallet_currency_time">
+            <column name="wallet_phone_number"/>
+            <column name="currency"/>
+            <column name="created_at" descending="true"/>
+        </createIndex>
+
+        <!-- Index for reconciliation job: quickly find all entries for a wallet -->
+        <createIndex tableName="ledger_entry" indexName="idx_ledger_entry_wallet">
+            <column name="wallet_phone_number"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

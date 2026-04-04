@@ -39,6 +39,13 @@ import { faUserPlus } from '@fortawesome/free-solid-svg-icons/faUserPlus';
 import { faUsers } from '@fortawesome/free-solid-svg-icons/faUsers';
 import { faUsersCog } from '@fortawesome/free-solid-svg-icons/faUsersCog';
 import { faWrench } from '@fortawesome/free-solid-svg-icons/faWrench';
+import { faWallet } from '@fortawesome/free-solid-svg-icons/faWallet';
+import { faExchangeAlt } from '@fortawesome/free-solid-svg-icons/faExchangeAlt';
+import { faCheckCircle } from '@fortawesome/free-solid-svg-icons/faCheckCircle';
+import { faDollarSign } from '@fortawesome/free-solid-svg-icons/faDollarSign';
+import { faArrowDown } from '@fortawesome/free-solid-svg-icons/faArrowDown';
+import { faArrowUp } from '@fortawesome/free-solid-svg-icons/faArrowUp';
+import { faUndo } from '@fortawesome/free-solid-svg-icons/faUndo';
 
 const datetimeFormats: IntlDateTimeFormats = {
   en: {
@@ -110,6 +117,13 @@ export function initFortAwesome(vue) {
     faUsers,
     faUsersCog,
     faWrench,
+    faWallet,
+    faExchangeAlt,
+    faCheckCircle,
+    faDollarSign,
+    faArrowDown,
+    faArrowUp,
+    faUndo,
   );
 }
 export function initI18N(opts: any = {}) {
