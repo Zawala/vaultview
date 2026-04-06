@@ -1,7 +1,9 @@
 package com.zw.clientportal.repository;
 
 import com.zw.clientportal.domain.LedgerEntry;
+import com.zw.clientportal.domain.LedgerEntryType;
 import com.zw.clientportal.domain.SupportedCurrency;
+import java.time.Instant;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.repository.reactive.ReactiveCrudRepository;
 import org.springframework.stereotype.Repository;
@@ -19,4 +21,10 @@ public interface LedgerEntryRepository extends ReactiveCrudRepository<LedgerEntr
     Mono<Boolean> existsByIdempotencyKey(String idempotencyKey);
 
     Mono<LedgerEntry> findByIdempotencyKey(String idempotencyKey);
+
+    Flux<LedgerEntry> findAllByOrderByCreatedAtDesc(Pageable pageable);
+
+    Flux<LedgerEntry> findAllByCreatedAtGreaterThanEqual(Instant start);
+
+    Mono<Long> countByEntryType(LedgerEntryType entryType);
 }

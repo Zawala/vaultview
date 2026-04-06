@@ -9,22 +9,13 @@
     <!-- Row 1 — Stat cards -->
     <div class="row mb-4">
       <div class="col-xl-3 col-sm-6 mb-3 mb-xl-0">
-        <stat-card
-          label="Total Wallets"
-          value="1,247"
-          change="+12"
-          change-suffix="since last month"
-          icon="wallet"
-          icon-bg="bg-gradient-success"
-          trend="up"
-        />
+        <stat-card label="Total Wallets" :value="totalWallets" change="all time" icon="wallet" icon-bg="bg-gradient-success" trend="up" />
       </div>
       <div class="col-xl-3 col-sm-6 mb-3 mb-xl-0">
         <stat-card
           label="Active Wallets"
-          value="1,180"
-          change="+5%"
-          change-suffix="than last week"
+          :value="activeWallets"
+          change="currently active"
           icon="check-circle"
           icon-bg="bg-gradient-info"
           trend="up"
@@ -33,20 +24,18 @@
       <div class="col-xl-3 col-sm-6 mb-3 mb-xl-0">
         <stat-card
           label="Today's Transactions"
-          value="342"
-          change="-2%"
-          change-suffix="than yesterday"
+          :value="todayTxCount"
+          change="since midnight UTC"
           icon="exchange-alt"
           icon-bg="bg-gradient-warning"
-          trend="down"
+          trend="neutral"
         />
       </div>
       <div class="col-xl-3 col-sm-6">
         <stat-card
-          label="Today's Volume"
-          value="$47,830"
-          change="+8%"
-          change-suffix="than last week"
+          label="Today's Credit Volume"
+          :value="todayVolume"
+          change="credits today"
           icon="dollar-sign"
           icon-bg="bg-gradient-primary"
           trend="up"
@@ -110,35 +99,17 @@
       <div class="mb-4 col-lg-5 mb-lg-0">
         <div class="sui-card">
           <bar-chart
-            title="Transaction Volume"
-            description="<strong>+18%</strong> more than last month"
+            title="Transaction Breakdown"
+            :description="barChartDescription"
             bar-color="#2dce89"
-            :chart="{
-              labels: ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-              datasets: { label: 'Transactions', data: [280, 190, 340, 420, 510, 390, 470, 380, 500] },
-            }"
-            :items="[
-              { icon: { color: 'success', component: 'wallet' }, label: 'Deposits', progress: { content: '214', percentage: 65 } },
-              { icon: { color: 'info', component: 'exchange-alt' }, label: 'Payments', progress: { content: '98', percentage: 45 } },
-              { icon: { color: 'warning', component: 'arrow-down' }, label: 'Withdrawals', progress: { content: '22', percentage: 20 } },
-              { icon: { color: 'primary', component: 'undo' }, label: 'Reversals', progress: { content: '8', percentage: 10 } },
-            ]"
+            :chart="barChartData"
+            :items="barChartItems"
           />
         </div>
       </div>
       <div class="col-lg-7">
         <div class="sui-card">
-          <line-chart
-            title="Multi-Currency Balances"
-            description="<i class='fas fa-arrow-up text-success'></i> <span style='font-weight:700'>USD &amp; ZWL</span> trends this year"
-            :chart="{
-              labels: ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-              datasets: [
-                { label: 'USD', data: [12000, 15000, 13500, 18000, 22000, 19000, 25000, 21000, 27000] },
-                { label: 'ZWL', data: [85000, 91000, 78000, 95000, 110000, 88000, 103000, 97000, 118000] },
-              ],
-            }"
-          />
+          <line-chart title="Multi-Currency Volume" :description="lineChartDescription" :chart="lineChartData" />
         </div>
       </div>
     </div>
@@ -152,7 +123,7 @@
       </div>
       <div class="col-lg-4 col-md-6">
         <div class="sui-card h-100">
-          <ledger-timeline title="Ledger Activity" description="<strong>6</strong> entries today" :items="timelineItems" />
+          <ledger-timeline title="Ledger Activity" :description="timelineDescription" :items="timelineItems" />
         </div>
       </div>
     </div>

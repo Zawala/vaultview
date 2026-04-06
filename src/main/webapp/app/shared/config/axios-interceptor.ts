@@ -1,8 +1,11 @@
 import axios from 'axios';
 
 const TIMEOUT = 1000000;
+
+const getToken = () => localStorage.getItem('jhi-authenticationToken') || sessionStorage.getItem('jhi-authenticationToken');
+
 const onRequestSuccess = config => {
-  const token = localStorage.getItem('jhi-authenticationToken') || sessionStorage.getItem('jhi-authenticationToken');
+  const token = getToken();
   if (token) {
     if (!config.headers) {
       config.headers = {};
@@ -13,10 +16,11 @@ const onRequestSuccess = config => {
   config.url = `${SERVER_API_URL}${config.url}`;
   return config;
 };
+
 const setupAxiosInterceptors = (onUnauthenticated, onServerError) => {
   const onResponseError = err => {
-    const status = err.status || err.response.status;
-    if (status === 403 || status === 401) {
+    const status = err.status || err.response?.status;
+    if (status === 401 || status === 403) {
       return onUnauthenticated(err);
     }
     if (status >= 500) {

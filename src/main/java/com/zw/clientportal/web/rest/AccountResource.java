@@ -79,6 +79,8 @@ public class AccountResource {
 
     /**
      * {@code GET  /account} : get the current user.
+     * Falls back to a minimal DTO from the JWT subject when the user is not in the local DB
+     * (i.e. authenticated exclusively via the ZW auth microservice).
      *
      * @return the current user.
      * @throws RuntimeException {@code 500 (Internal Server Error)} if the user couldn't be returned.
@@ -88,6 +90,15 @@ public class AccountResource {
         return userService
             .getUserWithAuthorities()
             .map(AdminUserDTO::new)
+            .switchIfEmpty(
+                SecurityUtils.getCurrentUserLogin()
+                    .map(login -> {
+                        AdminUserDTO dto = new AdminUserDTO();
+                        dto.setLogin(login);
+                        dto.setActivated(true);
+                        return dto;
+                    })
+            )
             .switchIfEmpty(Mono.error(new AccountResourceException("User could not be found")));
     }
 

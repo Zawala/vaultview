@@ -2,6 +2,8 @@ import { createRouter as createVueRouter, createWebHistory } from 'vue-router';
 
 const Home = () => import('@/dashboard/Dashboard.vue');
 const Error = () => import('@/core/error/error.vue');
+const WalletsPage = () => import('@/wallets/WalletsPage.vue');
+const LedgerEntriesPage = () => import('@/ledger/LedgerEntriesPage.vue');
 import account from '@/router/account';
 import admin from '@/router/admin';
 import entities from '@/router/entities';
@@ -27,6 +29,19 @@ export const createRouter = () =>
         name: 'NotFound',
         component: Error,
         meta: { error404: true },
+      },
+      { path: '/wallets', name: 'Wallets', component: WalletsPage },
+      {
+        path: '/transactions',
+        name: 'Transactions',
+        component: LedgerEntriesPage,
+        props: { title: 'Transactions', subtitle: 'All payment and transfer movements', showBalanceAfter: false },
+      },
+      {
+        path: '/ledger',
+        name: 'Ledger',
+        component: LedgerEntriesPage,
+        props: { title: 'Ledger', subtitle: 'Append-only audit trail with running balance snapshots', showBalanceAfter: true },
       },
       ...account,
       ...admin,

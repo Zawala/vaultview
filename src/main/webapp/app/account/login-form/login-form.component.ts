@@ -25,14 +25,13 @@ export default defineComponent({
       const data = { username: login.value, password: password.value, rememberMe: rememberMe.value };
       try {
         const result = await axios.post('api/authenticate', data);
-        const bearerToken = result.headers.authorization;
-        if (bearerToken && bearerToken.slice(0, 7) === 'Bearer ') {
-          const jwt = bearerToken.slice(7, bearerToken.length);
+        const token = result.data?.id_token;
+        if (token) {
           if (rememberMe.value) {
-            localStorage.setItem('jhi-authenticationToken', jwt);
+            localStorage.setItem('jhi-authenticationToken', token);
             sessionStorage.removeItem('jhi-authenticationToken');
           } else {
-            sessionStorage.setItem('jhi-authenticationToken', jwt);
+            sessionStorage.setItem('jhi-authenticationToken', token);
             localStorage.removeItem('jhi-authenticationToken');
           }
         }

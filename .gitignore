@@ -124,6 +124,12 @@ Desktop.ini
 *.log*
 
 ######################
+# Local env overrides
+######################
+.env.local
+.env.*.local
+
+######################
 # Others
 ######################
 *.class

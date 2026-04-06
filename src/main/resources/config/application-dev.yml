@@ -56,9 +56,19 @@ spring:
     password:
   thymeleaf:
     cache: false
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: client-portal-wallet-service
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      enable-auto-commit: false
+    listener:
+      ack-mode: manual_immediate
 
 server:
-  port: 8080
+  port: 8082
   # make sure requests the proxy uri instead of the server one
   forward-headers-strategy: native
 
@@ -84,12 +94,12 @@ jhipster:
     authentication:
       jwt:
         # This token must be encoded using Base64 and be at least 256 bits long (you can type `openssl rand -base64 64` on your command line to generate a 512 bits one)
-        base64-secret: NmFhNzk1MjQ5Y2I1NDYxOTFkZWFiYmQzOGE0Y2Y5NDAyM2M0ZDMxYmQzYjczN2JiOWZmOTZmNTIxZWZlNzYxZGY5M2I4YjNlM2QwZGQ2YjA3N2U2Y2Y5YThjODM2OGJjMTAwY2ZhMTA3MGU3MmNkYjJlNDA3MjdmYjBlNTA1YTY=
+        base64-secret: NmFhNzk1MjQ5Y2I1NDYxOTFkZWFiYmQzOGE0Y2Y5NDAyM2M0ZDMxYmQzYjczN2JiOWZmOTZmNTIxZWZlNzYxZGY5M2I4YjNlM2QwZGQ2YjA3N2U2Y2Y5YThjODM2OGJjMTAwY2ZhMTA3MGU3MmNkYjJlNDA3MjdmYjBlNTA1YTY
         # Token is valid 24 hours
         token-validity-in-seconds: 86400
         token-validity-in-seconds-for-remember-me: 2592000
   mail: # specific JHipster mail property, for standard properties see MailProperties
-    base-url: http://127.0.0.1:8080
+    base-url: http://127.0.0.1:8082
   logging:
     use-json-format: false # By default, logs are not in Json format
     logstash: # Forward logs to logstash over a socket, used by LoggingConfiguration

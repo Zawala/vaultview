@@ -46,20 +46,19 @@ let config = defineConfig({
   },
   define: {
     I18N_HASH: '"generated_hash"',
-    SERVER_API_URL: '"/"',
+    SERVER_API_URL: '""',
     APP_VERSION: `"${process.env.APP_VERSION ? process.env.APP_VERSION : 'DEV'}"`,
   },
   server: {
     host: true,
     port: 9000,
-    proxy: Object.fromEntries(
-      ['/api', '/management', '/v3/api-docs', '/h2-console'].map(res => [
-        res,
-        {
-          target: 'http://localhost:8080',
-        },
-      ]),
-    ),
+    proxy: {
+      ...Object.fromEntries(['/api', '/management', '/v3/api-docs', '/h2-console'].map(res => [res, { target: 'http://localhost:8082' }])),
+      // ZW auth microservice — runs on 8081 in dev (set ZW_AUTH_URL env var to override)
+      '/auth': {
+        target: process.env.ZW_AUTH_URL ?? 'http://localhost:8080',
+      },
+    },
   },
 });
 

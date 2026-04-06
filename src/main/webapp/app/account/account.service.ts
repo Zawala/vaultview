@@ -42,6 +42,12 @@ export default class AccountService {
     return false;
   }
 
+  async logout(): Promise<void> {
+    localStorage.removeItem('jhi-authenticationToken');
+    sessionStorage.removeItem('jhi-authenticationToken');
+    this.store.logout();
+  }
+
   async loadAccount() {
     if (this.store.logon) {
       return this.store.logon;

@@ -22,6 +22,7 @@ import org.springframework.core.convert.converter.Converter;
 import org.springframework.core.env.Environment;
 import org.springframework.data.convert.ReadingConverter;
 import org.springframework.data.convert.WritingConverter;
+import org.springframework.data.r2dbc.config.EnableR2dbcAuditing;
 import org.springframework.data.r2dbc.convert.MappingR2dbcConverter;
 import org.springframework.data.r2dbc.convert.R2dbcCustomConversions;
 import org.springframework.data.r2dbc.dialect.DialectResolver;
@@ -36,6 +37,7 @@ import tech.jhipster.config.h2.H2ConfigurationHelper;
 
 @Configuration
 @EnableR2dbcRepositories({ "com.zw.clientportal.repository" })
+@EnableR2dbcAuditing
 @EnableTransactionManagement
 @EnableConfigurationProperties(H2ConsoleProperties.class)
 public class DatabaseConfiguration {

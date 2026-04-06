@@ -3,31 +3,30 @@ package com.zw.clientportal.config;
 import static com.zw.clientportal.security.SecurityUtils.JWT_ALGORITHM;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
-import com.nimbusds.jose.util.Base64;
 import com.zw.clientportal.management.SecurityMetersService;
+import java.util.Base64;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.oauth2.jwt.NimbusReactiveJwtDecoder;
 import org.springframework.security.oauth2.jwt.ReactiveJwtDecoder;
+import tech.jhipster.config.JHipsterProperties;
 
 @Configuration
 public class SecurityJwtConfiguration {
 
     private static final Logger LOG = LoggerFactory.getLogger(SecurityJwtConfiguration.class);
 
-    @Value("${jhipster.security.authentication.jwt.base64-secret}")
-    private String jwtKey;
-
     @Bean
-    public ReactiveJwtDecoder jwtDecoder(SecurityMetersService metersService) {
-        NimbusReactiveJwtDecoder jwtDecoder = NimbusReactiveJwtDecoder.withSecretKey(getSecretKey()).macAlgorithm(JWT_ALGORITHM).build();
+    public ReactiveJwtDecoder jwtDecoder(JHipsterProperties jHipsterProperties, SecurityMetersService metersService) {
+        NimbusReactiveJwtDecoder jwtDecoder = NimbusReactiveJwtDecoder.withSecretKey(getSecretKey(jHipsterProperties))
+            .macAlgorithm(JWT_ALGORITHM)
+            .build();
         return token -> {
             try {
                 return jwtDecoder
@@ -60,12 +59,12 @@ public class SecurityJwtConfiguration {
     }
 
     @Bean
-    public JwtEncoder jwtEncoder() {
-        return new NimbusJwtEncoder(new ImmutableSecret<>(getSecretKey()));
+    public JwtEncoder jwtEncoder(JHipsterProperties jHipsterProperties) {
+        return new NimbusJwtEncoder(new ImmutableSecret<>(getSecretKey(jHipsterProperties)));
     }
 
-    private SecretKey getSecretKey() {
-        byte[] keyBytes = Base64.from(jwtKey).decode();
-        return new SecretKeySpec(keyBytes, 0, keyBytes.length, JWT_ALGORITHM.getName());
+    private SecretKey getSecretKey(JHipsterProperties jHipsterProperties) {
+        byte[] keyBytes = Base64.getDecoder().decode(jHipsterProperties.getSecurity().getAuthentication().getJwt().getBase64Secret());
+        return new SecretKeySpec(keyBytes, JWT_ALGORITHM.getName());
     }
 }

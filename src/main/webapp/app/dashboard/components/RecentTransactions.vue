@@ -8,7 +8,11 @@
       <router-link to="/ledger" style="font-size: 0.75rem; font-weight: 600; color: #2dce89; text-decoration: none"> View all </router-link>
     </div>
     <div class="sui-card-body" style="padding-top: 0.5rem">
-      <table class="sui-table">
+      <div v-if="loading" style="padding: 1rem; text-align: center; color: #8898aa; font-size: 0.85rem">Loading…</div>
+      <div v-else-if="entries.length === 0" style="padding: 1rem; text-align: center; color: #8898aa; font-size: 0.85rem">
+        No transactions yet.
+      </div>
+      <table v-else class="sui-table">
         <thead>
           <tr>
             <th>Wallet</th>
@@ -56,68 +60,58 @@
 </template>
 
 <script setup lang="ts">
-const entries = [
-  {
-    id: 1,
-    phone: '+263771234567',
-    walletStatus: 'Active',
-    type: 'DEPOSIT',
-    currency: 'USD',
-    direction: 'CREDIT',
-    ref: 'TXN-001',
-    date: '04 Apr, 09:14',
-  },
-  {
-    id: 2,
-    phone: '+263772345678',
-    walletStatus: 'Active',
-    type: 'PAYMENT',
-    currency: 'ZWL',
-    direction: 'DEBIT',
-    ref: 'TXN-002',
-    date: '04 Apr, 08:52',
-  },
-  {
-    id: 3,
-    phone: '+263773456789',
-    walletStatus: 'Active',
-    type: 'WITHDRAWAL',
-    currency: 'USD',
-    direction: 'DEBIT',
-    ref: 'TXN-003',
-    date: '04 Apr, 07:30',
-  },
-  {
-    id: 4,
-    phone: '+263774567890',
-    walletStatus: 'Active',
-    type: 'DEPOSIT',
-    currency: 'ZAR',
-    direction: 'CREDIT',
-    ref: 'TXN-004',
-    date: '03 Apr, 22:11',
-  },
-  {
-    id: 5,
-    phone: '+263775678901',
-    walletStatus: 'Active',
-    type: 'FEE',
-    currency: 'USD',
-    direction: 'DEBIT',
-    ref: 'TXN-005',
-    date: '03 Apr, 18:45',
-  },
-  {
-    id: 6,
-    phone: '+263776789012',
-    walletStatus: 'Suspended',
-    type: 'REVERSAL',
-    currency: 'ZWL',
-    direction: 'CREDIT',
-    ref: 'TXN-006',
-    date: '03 Apr, 14:20',
-  },
-];
+import axios from 'axios';
+import { onMounted, ref } from 'vue';
+
+interface LedgerEntryView {
+  id: number;
+  walletPhoneNumber: string;
+  walletStatus: string;
+  entryType: string;
+  currency: string;
+  direction: string;
+  referenceId: string;
+  createdAt: string;
+}
+
+interface DisplayEntry {
+  id: number;
+  phone: string;
+  walletStatus: string;
+  type: string;
+  currency: string;
+  direction: string;
+  ref: string;
+  date: string;
+}
+
+const entries = ref<DisplayEntry[]>([]);
+const loading = ref(true);
+
+const formatDate = (iso: string): string => {
+  const d = new Date(iso);
+  return d.toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false });
+};
+
+onMounted(async () => {
+  try {
+    const { data } = await axios.get<LedgerEntryView[]>('/api/ledger/recent');
+    entries.value = data.map(e => ({
+      id: e.id,
+      phone: e.walletPhoneNumber,
+      walletStatus: e.walletStatus.charAt(0) + e.walletStatus.slice(1).toLowerCase(),
+      type: e.entryType,
+      currency: e.currency,
+      direction: e.direction,
+      ref: e.referenceId,
+      date: formatDate(e.createdAt),
+    }));
+  } catch (err) {
+    console.error('Failed to load recent ledger entries', err);
+  } finally {
+    loading.value = false;
+  }
+});
 
 const entryTypeBadge = (type: string) => {
   const map: Record<string, string> = {

@@ -46,6 +46,16 @@ spring:
     password:
   thymeleaf:
     cache: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: client-portal-wallet-service
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      enable-auto-commit: false
+    listener:
+      ack-mode: manual_immediate
 
 # ===================================================================
 # To enable TLS in production, generate a certificate using:
@@ -92,7 +102,7 @@ jhipster:
         # - In the Consul configserver
         # - In a separate `application-prod.yml` file, in the same folder as your executable JAR file
         # - In the `JHIPSTER_SECURITY_AUTHENTICATION_JWT_BASE64_SECRET` environment variable
-        base64-secret: NmFhNzk1MjQ5Y2I1NDYxOTFkZWFiYmQzOGE0Y2Y5NDAyM2M0ZDMxYmQzYjczN2JiOWZmOTZmNTIxZWZlNzYxZGY5M2I4YjNlM2QwZGQ2YjA3N2U2Y2Y5YThjODM2OGJjMTAwY2ZhMTA3MGU3MmNkYjJlNDA3MjdmYjBlNTA1YTY=
+        base64-secret: NmFhNzk1MjQ5Y2I1NDYxOTFkZWFiYmQzOGE0Y2Y5NDAyM2M0ZDMxYmQzYjczN2JiOWZmOTZmNTIxZWZlNzYxZGY5M2I4YjNlM2QwZGQ2YjA3N2U2Y2Y5YThjODM2OGJjMTAwY2ZhMTA3MGU3MmNkYjJlNDA3MjdmYjBlNTA1YTY
         # Token is valid 24 hours
         token-validity-in-seconds: 86400
         token-validity-in-seconds-for-remember-me: 2592000
