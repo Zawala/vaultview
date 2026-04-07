@@ -3,6 +3,7 @@ import { defineConfig, normalizePath } from 'vite';
 
 import vue from '@vitejs/plugin-vue';
 import { viteStaticCopy } from 'vite-plugin-static-copy';
+import tailwindcss from '@tailwindcss/postcss';
 
 const { getAbsoluteFSPath } = await import('swagger-ui-dist');
 const swaggerUiPath = getAbsoluteFSPath();
@@ -35,6 +36,11 @@ let config = defineConfig({
       input: {
         app: fileURLToPath(new URL('./src/main/webapp/index.html', import.meta.url)),
       },
+    },
+  },
+  css: {
+    postcss: {
+      plugins: [tailwindcss],
     },
   },
   resolve: {

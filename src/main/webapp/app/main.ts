@@ -18,6 +18,7 @@ import AccountService from '@/account/account.service';
 
 import '../content/scss/global.scss';
 import '../content/scss/vendor.scss';
+import '../content/css/tailwind.css';
 import TranslationService from '@/locale/translation.service';
 
 const pinia = createPinia();
@@ -28,6 +29,7 @@ initBootstrapVue(Vue);
 
 Vue.configureCompat({
   MODE: 2,
+  COMPONENT_ASYNC: false,
   ATTR_FALSE_VALUE: 'suppress-warning',
   COMPONENT_FUNCTIONAL: 'suppress-warning',
   COMPONENT_V_MODEL: 'suppress-warning',
@@ -155,7 +157,9 @@ const app = createApp({
   template: '<App/>',
 });
 
+import VueApexCharts from 'vue3-apexcharts';
 initFortAwesome(app);
+app.use(VueApexCharts);
 
 app
   .component('jhi-item-count', JhiItemCountComponent)

@@ -1,129 +1,115 @@
 <template>
-  <div class="py-4 container-fluid">
-    <!-- Page header -->
-    <div class="sui-page-header">
-      <h4>Wallet Dashboard</h4>
-      <p>Overview of wallets, balances, and ledger activity</p>
+  <div>
+    <!-- Page title -->
+    <div class="mb-6">
+      <h1 class="text-2xl font-bold text-gray-800 dark:text-white">Wallet Dashboard</h1>
+      <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Overview of wallets, balances, and ledger activity</p>
     </div>
 
-    <!-- Row 1 — Stat cards -->
-    <div class="row mb-4">
-      <div class="col-xl-3 col-sm-6 mb-3 mb-xl-0">
-        <stat-card label="Total Wallets" :value="totalWallets" change="all time" icon="wallet" icon-bg="bg-gradient-success" trend="up" />
-      </div>
-      <div class="col-xl-3 col-sm-6 mb-3 mb-xl-0">
-        <stat-card
-          label="Active Wallets"
-          :value="activeWallets"
-          change="currently active"
-          icon="check-circle"
-          icon-bg="bg-gradient-info"
-          trend="up"
-        />
-      </div>
-      <div class="col-xl-3 col-sm-6 mb-3 mb-xl-0">
-        <stat-card
-          label="Today's Transactions"
-          :value="todayTxCount"
-          change="since midnight UTC"
-          icon="exchange-alt"
-          icon-bg="bg-gradient-warning"
-          trend="neutral"
-        />
-      </div>
-      <div class="col-xl-3 col-sm-6">
-        <stat-card
-          label="Today's Credit Volume"
-          :value="todayVolume"
-          change="credits today"
-          icon="dollar-sign"
-          icon-bg="bg-gradient-primary"
-          trend="up"
-        />
+    <!-- Stat cards -->
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6">
+      <div
+        v-for="card in statCards"
+        :key="card.label"
+        class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] md:p-6"
+      >
+        <div class="flex items-center justify-center w-12 h-12 rounded-xl" :class="card.iconBg">
+          <component :is="card.icon" :size="22" :class="card.iconColor" />
+        </div>
+        <div class="flex items-end justify-between mt-5">
+          <div>
+            <span class="text-sm text-gray-500 dark:text-gray-400">{{ card.label }}</span>
+            <h4 class="mt-1 font-bold text-gray-800 text-title-sm dark:text-white/90">
+              <span v-if="loading" class="inline-block w-16 h-7 bg-gray-100 dark:bg-gray-800 rounded animate-pulse"></span>
+              <span v-else>{{ card.value }}</span>
+            </h4>
+          </div>
+          <span class="text-xs font-medium text-gray-500 dark:text-gray-400">{{ card.change }}</span>
+        </div>
       </div>
     </div>
 
-    <!-- Row 2 — Feature cards -->
-    <div class="row mb-4">
-      <div class="col-lg-7 mb-4 mb-lg-0">
-        <div class="sui-card h-100">
-          <div class="sui-card-body">
-            <div class="row">
-              <div class="col-lg-6">
-                <div class="d-flex flex-column h-100">
-                  <p class="mb-1 pt-2" style="font-weight: 700; color: #344767">Immutable Ledger</p>
-                  <h5 style="font-weight: 800; color: #344767">Every cent, accounted for</h5>
-                  <p style="font-size: 0.8125rem; color: #8392ab">
-                    All balances are derived from append-only ledger entries. No balance can be modified without an auditable trail.
-                  </p>
-                  <a
-                    href="javascript:;"
-                    style="font-size: 0.8125rem; font-weight: 700; color: #2dce89; text-decoration: none; margin-top: auto"
-                  >
-                    View Ledger →
-                  </a>
-                </div>
-              </div>
-              <div class="col-lg-5 ms-auto text-center mt-4 mt-lg-0">
-                <div
-                  class="bg-gradient-success border-radius-lg h-100 d-flex align-items-center justify-content-center"
-                  style="border-radius: 1rem; min-height: 120px"
-                >
-                  <font-awesome-icon icon="book" style="font-size: 3rem; color: rgba(255, 255, 255, 0.85)" />
-                </div>
-              </div>
+    <!-- Charts row -->
+    <div class="grid grid-cols-12 gap-4 mb-6">
+      <!-- Bar chart: transaction breakdown -->
+      <div
+        class="col-span-12 xl:col-span-5 overflow-hidden rounded-2xl border border-gray-200 bg-white px-5 pt-5 dark:border-gray-800 dark:bg-white/[0.03] sm:px-6 sm:pt-6"
+      >
+        <div class="mb-4">
+          <h3 class="text-base font-semibold text-gray-800 dark:text-white/90">Transaction Breakdown</h3>
+          <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5" v-html="barChartDescription"></p>
+        </div>
+        <div v-if="barChartReady" class="-mx-2">
+          <VueApexCharts type="bar" height="200" :options="barChartOptions" :series="barChartSeries" />
+        </div>
+        <div v-else class="h-[200px] flex items-center justify-center">
+          <div class="w-8 h-8 rounded-full border-2 border-brand-500 border-t-transparent animate-spin"></div>
+        </div>
+        <!-- Legend -->
+        <div class="grid grid-cols-2 gap-3 mt-4 pb-5">
+          <div v-for="item in barLegend" :key="item.label" class="flex items-center gap-2.5">
+            <div class="flex items-center justify-center w-8 h-8 rounded-lg" :class="item.bg">
+              <component :is="item.icon" :size="14" :class="item.color" />
+            </div>
+            <div>
+              <p class="text-xs text-gray-500 dark:text-gray-400 uppercase font-semibold tracking-wide">{{ item.label }}</p>
+              <p class="text-sm font-bold text-gray-800 dark:text-white">{{ item.value }}</p>
             </div>
           </div>
         </div>
       </div>
-      <div class="col-lg-5">
-        <div
-          class="sui-feature-card card-dark-overlay h-100"
-          style="
-            background: url('https://images.unsplash.com/photo-1518186285589-2f7649de83e0?w=600&q=80') center/cover no-repeat;
-            min-height: 180px;
-          "
-        >
-          <div class="card-overlay"></div>
-          <div class="card-content">
-            <h5>Reconciliation Ready</h5>
-            <p>Nightly jobs compare cached balances against ledger sums. Any discrepancy surfaces immediately.</p>
-            <a href="javascript:;">View reconciliation report →</a>
+
+      <!-- Line chart: 7-day volume -->
+      <div
+        class="col-span-12 xl:col-span-7 overflow-hidden rounded-2xl border border-gray-200 bg-white px-5 pt-5 dark:border-gray-800 dark:bg-white/[0.03] sm:px-6 sm:pt-6"
+      >
+        <div class="mb-4">
+          <h3 class="text-base font-semibold text-gray-800 dark:text-white/90">Multi-Currency Volume</h3>
+          <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">{{ lineChartDescription }}</p>
+        </div>
+        <div v-if="lineChartReady" class="-mx-2">
+          <VueApexCharts type="area" height="220" :options="lineChartOptions" :series="lineChartSeries" />
+        </div>
+        <div v-else class="h-[220px] flex items-center justify-center">
+          <div class="w-8 h-8 rounded-full border-2 border-brand-500 border-t-transparent animate-spin"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Table + Timeline -->
+    <div class="grid grid-cols-12 gap-4">
+      <div class="col-span-12 xl:col-span-8">
+        <recent-transactions />
+      </div>
+      <div class="col-span-12 xl:col-span-4">
+        <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] h-full">
+          <div class="px-5 pt-5 pb-2 sm:px-6 sm:pt-6">
+            <h3 class="text-base font-semibold text-gray-800 dark:text-white/90">Ledger Activity</h3>
+            <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5" v-html="timelineDescription"></p>
           </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Row 3 — Charts -->
-    <div class="mt-2 row mb-4">
-      <div class="mb-4 col-lg-5 mb-lg-0">
-        <div class="sui-card">
-          <bar-chart
-            title="Transaction Breakdown"
-            :description="barChartDescription"
-            bar-color="#2dce89"
-            :chart="barChartData"
-            :items="barChartItems"
-          />
-        </div>
-      </div>
-      <div class="col-lg-7">
-        <div class="sui-card">
-          <line-chart title="Multi-Currency Volume" :description="lineChartDescription" :chart="lineChartData" />
-        </div>
-      </div>
-    </div>
-
-    <!-- Row 4 — Table + Timeline -->
-    <div class="row my-2">
-      <div class="col-lg-8 col-md-6 mb-4 mb-md-0">
-        <div class="sui-card">
-          <recent-transactions />
-        </div>
-      </div>
-      <div class="col-lg-4 col-md-6">
-        <div class="sui-card h-100">
-          <ledger-timeline title="Ledger Activity" :description="timelineDescription" :items="timelineItems" />
+          <div class="px-5 pb-5 sm:px-6">
+            <div v-if="loading" class="space-y-3">
+              <div v-for="i in 4" :key="i" class="flex items-start gap-3">
+                <div class="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-800 animate-pulse flex-shrink-0"></div>
+                <div class="flex-1 space-y-1.5">
+                  <div class="h-3 bg-gray-100 dark:bg-gray-800 rounded animate-pulse w-3/4"></div>
+                  <div class="h-2.5 bg-gray-100 dark:bg-gray-800 rounded animate-pulse w-1/2"></div>
+                </div>
+              </div>
+            </div>
+            <ul v-else-if="timelineItems.length" class="space-y-4">
+              <li v-for="item in timelineItems" :key="item.id" class="flex items-start gap-3">
+                <div class="flex items-center justify-center w-8 h-8 rounded-full flex-shrink-0" :class="timelineDotClass(item.color)">
+                  <component :is="item.iconComp" :size="14" class="text-white" />
+                </div>
+                <div class="min-w-0">
+                  <p class="text-sm font-medium text-gray-800 dark:text-white/90 truncate">{{ item.title }}</p>
+                  <p class="text-xs text-gray-400 mt-0.5">{{ item.time }}</p>
+                </div>
+              </li>
+            </ul>
+            <p v-else class="text-sm text-gray-400 py-4 text-center">No recent activity</p>
+          </div>
         </div>
       </div>
     </div>

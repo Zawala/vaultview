@@ -6,12 +6,13 @@ import { useRoute } from 'vue-router';
 import { useLoginModal } from '@/account/login-modal';
 import LoginForm from '@/account/login-form/login-form.vue';
 import Ribbon from '@/core/ribbon/ribbon.vue';
-import JhiFooter from '@/core/jhi-footer/jhi-footer.vue';
 import AppSidebar from '@/core/app-sidebar/AppSidebar.vue';
+import AppHeader from '@/core/app-header/AppHeader.vue';
+import AppBackdrop from '@/core/backdrop/Backdrop.vue';
 import { useAlertService } from '@/shared/alert/alert.service';
+import { useSidebarProvider } from '@/composables/useSidebar';
 import '@/shared/config/dayjs';
 
-/** Routes where the sidebar should be hidden (full-page auth flows). */
 const AUTH_ROUTES = ['/login', '/register', '/account/activate', '/account/reset/request', '/account/reset/finish'];
 
 export default defineComponent({
@@ -20,19 +21,25 @@ export default defineComponent({
   components: {
     ribbon: Ribbon,
     'app-sidebar': AppSidebar,
+    'app-header': AppHeader,
+    'app-backdrop': AppBackdrop,
     'login-form': LoginForm,
-    'jhi-footer': JhiFooter,
   },
   setup() {
     provide('alertService', useAlertService());
+
+    // Bootstrap the sidebar context so AppSidebar, AppHeader and Backdrop can inject it
+    const { isExpanded, isHovered } = useSidebarProvider();
+
     const { loginModalOpen } = storeToRefs(useLoginModal());
     const route = useRoute();
-
     const showSidebar = computed(() => !AUTH_ROUTES.includes(route.path));
 
     return {
       loginModalOpen,
       showSidebar,
+      isExpanded,
+      isHovered,
       t$: useI18n().t,
     };
   },

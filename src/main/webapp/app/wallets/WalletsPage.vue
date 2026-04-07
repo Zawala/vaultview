@@ -1,110 +1,114 @@
 <template>
-  <div class="py-4 container-fluid">
-    <div class="sui-page-header">
-      <h4>Wallets</h4>
-      <p>All registered wallets and their per-currency cached balances</p>
+  <div>
+    <!-- Page title -->
+    <div class="mb-6">
+      <h1 class="text-2xl font-bold text-gray-800 dark:text-white">Wallets</h1>
+      <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">All registered wallets and their per-currency cached balances</p>
     </div>
 
-    <div class="sui-card">
-      <!-- Header bar -->
-      <div class="sui-card-header d-flex align-items-center justify-content-between">
+    <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
+      <!-- Card header -->
+      <div class="flex items-center justify-between flex-wrap gap-3 px-5 py-4 sm:px-6 border-b border-gray-100 dark:border-gray-800">
         <div>
-          <h6>Wallet Registry</h6>
-          <div class="card-description">
+          <h3 class="text-base font-semibold text-gray-800 dark:text-white/90">Wallet Registry</h3>
+          <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
             <span v-if="!loading">{{ wallets.length.toLocaleString() }} wallets total</span>
             <span v-else>Loading…</span>
-          </div>
+          </p>
         </div>
-        <div class="d-flex align-items-center gap-2">
+        <div>
           <input
             v-model="search"
             type="text"
             placeholder="Filter by phone…"
-            style="
-              padding: 0.3rem 0.75rem;
-              border: 1px solid #e9ecef;
-              border-radius: 0.5rem;
-              font-size: 0.8rem;
-              outline: none;
-              width: 200px;
-              color: #344767;
-            "
+            class="h-9 rounded-lg border border-gray-200 dark:border-gray-700 bg-transparent px-3 text-sm text-gray-700 dark:text-gray-300 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-500/40 w-52"
           />
         </div>
       </div>
 
-      <div class="sui-card-body" style="padding-top: 0">
-        <!-- Loading -->
-        <div v-if="loading" style="padding: 2rem; text-align: center; color: #8898aa; font-size: 0.875rem">
-          <font-awesome-icon icon="circle-notch" spin /> &nbsp;Loading wallets…
+      <!-- Body -->
+      <div class="px-5 pb-5 sm:px-6 pt-0">
+        <!-- Loading skeleton -->
+        <div v-if="loading" class="py-10 flex items-center justify-center">
+          <div class="w-8 h-8 rounded-full border-2 border-brand-500 border-t-transparent animate-spin"></div>
         </div>
 
         <!-- Error -->
-        <div v-else-if="error" style="padding: 2rem; text-align: center; color: #f5365c; font-size: 0.875rem">
-          Failed to load wallets. Please refresh.
-        </div>
+        <div v-else-if="error" class="py-10 text-center text-sm text-error-500">Failed to load wallets. Please refresh.</div>
 
         <!-- Empty -->
-        <div v-else-if="filtered.length === 0" style="padding: 2rem; text-align: center; color: #8898aa; font-size: 0.875rem">
-          No wallets found.
-        </div>
+        <div v-else-if="filtered.length === 0" class="py-10 text-center text-sm text-gray-400 dark:text-gray-500">No wallets found.</div>
 
         <!-- Table -->
-        <div v-else style="overflow-x: auto">
-          <table class="sui-table" style="min-width: 700px">
+        <div v-else class="overflow-x-auto">
+          <table class="min-w-full">
             <thead>
-              <tr>
-                <th>Phone Number</th>
-                <th>Status</th>
-                <th>Balances</th>
-                <th>Tx Touches</th>
-                <th>Created</th>
-                <th>Owner</th>
+              <tr class="border-b border-gray-100 dark:border-gray-800">
+                <th class="py-3 pr-4 text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                  Phone Number
+                </th>
+                <th class="py-3 pr-4 text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                  Status
+                </th>
+                <th class="py-3 pr-4 text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                  Balances
+                </th>
+                <th class="py-3 pr-4 text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                  Tx Touches
+                </th>
+                <th class="py-3 pr-4 text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                  Created
+                </th>
+                <th class="py-3 text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Owner</th>
               </tr>
             </thead>
-            <tbody>
-              <tr v-for="w in paged" :key="w.phoneNumber">
+            <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
+              <tr v-for="w in paged" :key="w.phoneNumber" class="hover:bg-gray-50 dark:hover:bg-white/[0.02] transition-colors">
                 <!-- Phone -->
-                <td>
-                  <div class="cell-main" style="font-family: monospace; font-size: 0.85rem; letter-spacing: 0.02em">
-                    {{ w.phoneNumber }}
-                  </div>
+                <td class="py-3 pr-4">
+                  <span class="font-mono text-sm font-medium text-gray-800 dark:text-white/90 tracking-wide">{{ w.phoneNumber }}</span>
                 </td>
 
                 <!-- Status -->
-                <td>
-                  <span class="sui-badge" :class="statusBadge(w.status)">{{ w.status }}</span>
+                <td class="py-3 pr-4">
+                  <span
+                    class="inline-flex items-center rounded-full px-2.5 py-0.5 text-theme-xs font-semibold"
+                    :class="statusBadgeClass(w.status)"
+                    >{{ w.status }}</span
+                  >
                 </td>
 
                 <!-- Balances -->
-                <td>
-                  <div v-if="w.balances.length === 0" class="cell-sub">No balances</div>
-                  <div v-else class="d-flex flex-wrap gap-1" style="gap: 0.25rem">
+                <td class="py-3 pr-4">
+                  <div v-if="w.balances.length === 0" class="text-xs text-gray-400">No balances</div>
+                  <div v-else class="flex flex-wrap gap-1">
                     <span
                       v-for="b in w.balances"
                       :key="b.currency"
-                      class="sui-badge"
-                      :class="b.balance >= 0 ? 'badge-success' : 'badge-danger'"
-                      style="font-family: monospace; font-size: 0.7rem"
+                      class="inline-flex items-center rounded-full px-2 py-0.5 font-mono text-xs font-semibold"
+                      :class="
+                        b.balance >= 0
+                          ? 'bg-success-50 text-success-700 dark:bg-success-500/10 dark:text-success-400'
+                          : 'bg-error-50 text-error-700 dark:bg-error-500/10 dark:text-error-400'
+                      "
+                      >{{ b.currency }} {{ formatAmount(b.balance) }}</span
                     >
-                      {{ b.currency }} {{ formatAmount(b.balance) }}
-                    </span>
                   </div>
                 </td>
 
-                <!-- Version / tx touches -->
-                <td>
-                  <div class="cell-main" style="text-align: center">{{ w.version ?? 0 }}</div>
+                <!-- Tx touches -->
+                <td class="py-3 pr-4">
+                  <span class="text-sm text-gray-600 dark:text-gray-400 tabular-nums">{{ w.version ?? 0 }}</span>
                 </td>
 
                 <!-- Created -->
-                <td>
-                  <div class="cell-sub">{{ formatDate(w.createdDate) }}</div>
+                <td class="py-3 pr-4">
+                  <span class="text-sm text-gray-500 dark:text-gray-400 whitespace-nowrap">{{ formatDate(w.createdDate) }}</span>
                 </td>
 
-                <!-- Created by -->
-                <td>
-                  <div class="cell-sub">{{ w.createdBy ?? '—' }}</div>
+                <!-- Owner -->
+                <td class="py-3">
+                  <span class="text-sm text-gray-500 dark:text-gray-400">{{ w.createdBy ?? '—' }}</span>
                 </td>
               </tr>
             </tbody>
@@ -113,16 +117,27 @@
 
         <!-- Pagination -->
         <div
-          v-if="totalPages > 1"
-          class="d-flex align-items-center justify-content-between"
-          style="padding: 0.75rem 1rem; border-top: 1px solid #f0f2f5"
+          v-if="!loading && !error && totalPages > 1"
+          class="flex items-center justify-between pt-4 mt-2 border-t border-gray-100 dark:border-gray-800"
         >
-          <div style="font-size: 0.75rem; color: #8898aa">
-            Page {{ currentPage + 1 }} of {{ totalPages }} ({{ filtered.length }} wallets)
-          </div>
-          <div class="d-flex gap-2">
-            <button class="sui-page-btn" :disabled="currentPage === 0" @click="currentPage--">← Prev</button>
-            <button class="sui-page-btn" :disabled="currentPage >= totalPages - 1" @click="currentPage++">Next →</button>
+          <span class="text-xs text-gray-400 dark:text-gray-500">
+            Page {{ currentPage + 1 }} of {{ totalPages }} &middot; {{ filtered.length.toLocaleString() }} wallets
+          </span>
+          <div class="flex gap-2">
+            <button
+              :disabled="currentPage === 0"
+              @click="currentPage--"
+              class="h-8 px-3 rounded-lg border border-gray-200 dark:border-gray-700 text-xs font-semibold text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            >
+              ← Prev
+            </button>
+            <button
+              :disabled="currentPage >= totalPages - 1"
+              @click="currentPage++"
+              class="h-8 px-3 rounded-lg border border-gray-200 dark:border-gray-700 text-xs font-semibold text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            >
+              Next →
+            </button>
           </div>
         </div>
       </div>
@@ -131,6 +146,8 @@
 </template>
 
 <script setup lang="ts">
+defineOptions({ compatConfig: { MODE: 3 } });
+
 import axios from 'axios';
 import { computed, onMounted, ref, watch } from 'vue';
 
@@ -187,15 +204,18 @@ const formatDate = (iso: string): string => {
   });
 };
 
-const statusBadge = (status: string): string => {
-  const map: Record<string, string> = { ACTIVE: 'badge-success', SUSPENDED: 'badge-warning', CLOSED: 'badge-danger' };
-  return map[status] ?? 'badge-dark';
+const statusBadgeClass = (status: string): string => {
+  const map: Record<string, string> = {
+    ACTIVE: 'bg-success-50 text-success-700 dark:bg-success-500/10 dark:text-success-400',
+    SUSPENDED: 'bg-orange-50 text-orange-700 dark:bg-orange-500/10 dark:text-orange-400',
+    CLOSED: 'bg-error-50 text-error-700 dark:bg-error-500/10 dark:text-error-400',
+  };
+  return map[status] ?? 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400';
 };
 
 onMounted(async () => {
   try {
     const { data } = await axios.get<WalletView[]>('/api/wallets');
-    // Sort: ACTIVE first, then by phone number
     wallets.value = data.sort((a, b) => {
       if (a.status !== b.status) return a.status === 'ACTIVE' ? -1 : 1;
       return a.phoneNumber.localeCompare(b.phoneNumber);
@@ -208,23 +228,3 @@ onMounted(async () => {
   }
 });
 </script>
-
-<style scoped>
-.sui-page-btn {
-  padding: 0.25rem 0.75rem;
-  border: 1px solid #e9ecef;
-  border-radius: 0.4rem;
-  background: #fff;
-  font-size: 0.75rem;
-  color: #344767;
-  cursor: pointer;
-  font-weight: 600;
-}
-.sui-page-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-.sui-page-btn:not(:disabled):hover {
-  background: #f8f9fa;
-}
-</style>

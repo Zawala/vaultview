@@ -1,105 +1,154 @@
 <template>
-  <div class="py-4 container-fluid">
-    <div class="sui-page-header">
-      <h4>{{ title }}</h4>
-      <p>{{ subtitle }}</p>
+  <div>
+    <!-- Page title -->
+    <div class="mb-6">
+      <h1 class="text-2xl font-bold text-gray-800 dark:text-white">{{ title }}</h1>
+      <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">{{ subtitle }}</p>
     </div>
 
-    <div class="sui-card">
-      <!-- Header bar -->
-      <div class="sui-card-header d-flex align-items-center justify-content-between flex-wrap" style="gap: 0.75rem">
+    <div class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
+      <!-- Card header -->
+      <div class="flex items-center justify-between flex-wrap gap-3 px-5 py-4 sm:px-6 border-b border-gray-100 dark:border-gray-800">
         <div>
-          <h6>{{ title }}</h6>
-          <div class="card-description">
+          <h3 class="text-base font-semibold text-gray-800 dark:text-white/90">{{ title }}</h3>
+          <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
             <span v-if="!loading">{{ totalCount.toLocaleString() }} entries total</span>
             <span v-else>Loading…</span>
-          </div>
+          </p>
         </div>
-        <div class="d-flex align-items-center flex-wrap" style="gap: 0.5rem">
-          <select v-model="filterType" class="sui-filter">
+        <!-- Filters -->
+        <div class="flex items-center flex-wrap gap-2">
+          <select
+            v-model="filterType"
+            class="h-9 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 text-sm text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-500/40"
+          >
             <option value="">All types</option>
             <option v-for="t in entryTypes" :key="t" :value="t">{{ t }}</option>
           </select>
-          <select v-model="filterDirection" class="sui-filter">
+          <select
+            v-model="filterDirection"
+            class="h-9 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 text-sm text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-500/40"
+          >
             <option value="">All directions</option>
             <option value="CREDIT">CREDIT</option>
             <option value="DEBIT">DEBIT</option>
           </select>
-          <input v-model="filterPhone" type="text" placeholder="Filter by wallet…" class="sui-filter" style="width: 180px" />
+          <input
+            v-model="filterPhone"
+            type="text"
+            placeholder="Filter by wallet…"
+            class="h-9 w-44 rounded-lg border border-gray-200 dark:border-gray-700 bg-transparent px-3 text-sm text-gray-700 dark:text-gray-300 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-500/40"
+          />
         </div>
       </div>
 
-      <div class="sui-card-body" style="padding-top: 0">
-        <div v-if="loading" style="padding: 2rem; text-align: center; color: #8898aa; font-size: 0.875rem">
-          <font-awesome-icon icon="circle-notch" spin />&nbsp; Loading entries…
+      <!-- Body -->
+      <div class="px-5 pb-5 sm:px-6 pt-0">
+        <!-- Loading -->
+        <div v-if="loading" class="py-10 flex items-center justify-center">
+          <div class="w-8 h-8 rounded-full border-2 border-brand-500 border-t-transparent animate-spin"></div>
         </div>
-        <div v-else-if="error" style="padding: 2rem; text-align: center; color: #f5365c; font-size: 0.875rem">
-          Failed to load entries. Please refresh.
-        </div>
-        <div v-else-if="displayEntries.length === 0" style="padding: 2rem; text-align: center; color: #8898aa; font-size: 0.875rem">
+
+        <!-- Error -->
+        <div v-else-if="error" class="py-10 text-center text-sm text-error-500">Failed to load entries. Please refresh.</div>
+
+        <!-- Empty -->
+        <div v-else-if="displayEntries.length === 0" class="py-10 text-center text-sm text-gray-400 dark:text-gray-500">
           No entries found.
         </div>
-        <div v-else style="overflow-x: auto">
-          <table class="sui-table" style="min-width: 820px">
+
+        <!-- Table -->
+        <div v-else class="overflow-x-auto">
+          <table class="min-w-full" style="min-width: 820px">
             <thead>
-              <tr>
-                <th>#</th>
-                <th>Wallet</th>
-                <th>Type</th>
-                <th>Direction</th>
-                <th>Amount</th>
-                <th v-if="showBalanceAfter">Balance After</th>
-                <th>Reference</th>
-                <th>Date / Time</th>
+              <tr class="border-b border-gray-100 dark:border-gray-800">
+                <th class="py-3 pr-4 text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">#</th>
+                <th class="py-3 pr-4 text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                  Wallet
+                </th>
+                <th class="py-3 pr-4 text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Type</th>
+                <th class="py-3 pr-4 text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                  Direction
+                </th>
+                <th class="py-3 pr-4 text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                  Amount
+                </th>
+                <th
+                  v-if="showBalanceAfter"
+                  class="py-3 pr-4 text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide"
+                >
+                  Balance After
+                </th>
+                <th class="py-3 pr-4 text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                  Reference
+                </th>
+                <th class="py-3 text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                  Date / Time
+                </th>
               </tr>
             </thead>
-            <tbody>
-              <tr v-for="e in displayEntries" :key="e.id">
-                <td>
-                  <div class="cell-sub" style="font-family: monospace">{{ e.id }}</div>
+            <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
+              <tr v-for="e in displayEntries" :key="e.id" class="hover:bg-gray-50 dark:hover:bg-white/[0.02] transition-colors">
+                <!-- ID -->
+                <td class="py-3 pr-4">
+                  <span class="font-mono text-xs text-gray-400 dark:text-gray-500">{{ e.id }}</span>
                 </td>
-                <td>
-                  <div class="cell-main" style="font-family: monospace; font-size: 0.8rem">{{ e.walletPhoneNumber }}</div>
+
+                <!-- Wallet -->
+                <td class="py-3 pr-4">
+                  <span class="font-mono text-sm text-gray-700 dark:text-gray-300">{{ e.walletPhoneNumber }}</span>
                 </td>
-                <td>
-                  <span class="sui-badge" :class="typeBadge(e.entryType)">{{ e.entryType }}</span>
-                </td>
-                <td>
-                  <span class="sui-badge" :class="e.direction === 'CREDIT' ? 'badge-success' : 'badge-danger'">
-                    {{ e.direction === 'CREDIT' ? '↑ CREDIT' : '↓ DEBIT' }}
-                  </span>
-                </td>
-                <td>
-                  <div
-                    class="cell-main"
-                    style="font-family: monospace; font-weight: 700; font-size: 0.85rem"
-                    :style="{ color: e.direction === 'CREDIT' ? '#2dce89' : '#f5365c' }"
+
+                <!-- Type badge -->
+                <td class="py-3 pr-4">
+                  <span
+                    class="inline-flex items-center rounded-full px-2.5 py-0.5 text-theme-xs font-semibold"
+                    :class="typeBadgeClass(e.entryType)"
+                    >{{ e.entryType }}</span
                   >
-                    {{ e.direction === 'CREDIT' ? '+' : '-' }}{{ e.currency }}&nbsp;{{ formatAmount(e.amount) }}
-                  </div>
                 </td>
-                <td v-if="showBalanceAfter">
-                  <div class="cell-sub" style="font-family: monospace" :style="{ color: e.balanceAfter >= 0 ? '#2dce89' : '#f5365c' }">
-                    {{ e.currency }} {{ formatAmount(e.balanceAfter) }}
-                  </div>
-                </td>
-                <td>
-                  <div
-                    class="cell-sub"
-                    style="
-                      font-family: monospace;
-                      font-size: 0.7rem;
-                      max-width: 140px;
-                      overflow: hidden;
-                      text-overflow: ellipsis;
-                      white-space: nowrap;
+
+                <!-- Direction badge -->
+                <td class="py-3 pr-4">
+                  <span
+                    class="inline-flex items-center rounded-full px-2.5 py-0.5 text-theme-xs font-semibold"
+                    :class="
+                      e.direction === 'CREDIT'
+                        ? 'bg-success-50 text-success-700 dark:bg-success-500/10 dark:text-success-400'
+                        : 'bg-error-50 text-error-700 dark:bg-error-500/10 dark:text-error-400'
                     "
+                    >{{ e.direction === 'CREDIT' ? '↑ CREDIT' : '↓ DEBIT' }}</span
                   >
-                    {{ e.referenceId }}
-                  </div>
                 </td>
-                <td>
-                  <div class="cell-sub" style="white-space: nowrap">{{ formatDate(e.createdAt) }}</div>
+
+                <!-- Amount -->
+                <td class="py-3 pr-4">
+                  <span
+                    class="font-mono text-sm font-bold"
+                    :class="e.direction === 'CREDIT' ? 'text-success-600 dark:text-success-400' : 'text-error-600 dark:text-error-400'"
+                    >{{ e.direction === 'CREDIT' ? '+' : '-' }}{{ e.currency }}&nbsp;{{ formatAmount(e.amount) }}</span
+                  >
+                </td>
+
+                <!-- Balance After -->
+                <td v-if="showBalanceAfter" class="py-3 pr-4">
+                  <span
+                    class="font-mono text-sm"
+                    :class="e.balanceAfter >= 0 ? 'text-success-600 dark:text-success-400' : 'text-error-600 dark:text-error-400'"
+                    >{{ e.currency }} {{ formatAmount(e.balanceAfter) }}</span
+                  >
+                </td>
+
+                <!-- Reference -->
+                <td class="py-3 pr-4 max-w-[160px]">
+                  <span class="font-mono text-xs text-gray-500 dark:text-gray-400 block truncate" :title="e.referenceId">{{
+                    e.referenceId
+                  }}</span>
+                </td>
+
+                <!-- Date -->
+                <td class="py-3">
+                  <span class="text-sm text-gray-500 dark:text-gray-400 whitespace-nowrap">{{ formatDate(e.createdAt) }}</span>
                 </td>
               </tr>
             </tbody>
@@ -107,17 +156,25 @@
         </div>
 
         <!-- Pagination -->
-        <div
-          v-if="!loading && !error"
-          class="d-flex align-items-center justify-content-between"
-          style="padding: 0.75rem 1rem; border-top: 1px solid #f0f2f5"
-        >
-          <div style="font-size: 0.75rem; color: #8898aa">
-            Page {{ currentPage + 1 }} of {{ totalPages }} · {{ totalCount.toLocaleString() }} entries
-          </div>
-          <div class="d-flex" style="gap: 0.5rem">
-            <button class="sui-page-btn" :disabled="currentPage === 0" @click="prevPage">← Prev</button>
-            <button class="sui-page-btn" :disabled="currentPage >= totalPages - 1" @click="nextPage">Next →</button>
+        <div v-if="!loading && !error" class="flex items-center justify-between pt-4 mt-2 border-t border-gray-100 dark:border-gray-800">
+          <span class="text-xs text-gray-400 dark:text-gray-500">
+            Page {{ currentPage + 1 }} of {{ totalPages }} &middot; {{ totalCount.toLocaleString() }} entries
+          </span>
+          <div class="flex gap-2">
+            <button
+              :disabled="currentPage === 0"
+              @click="prevPage"
+              class="h-8 px-3 rounded-lg border border-gray-200 dark:border-gray-700 text-xs font-semibold text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            >
+              ← Prev
+            </button>
+            <button
+              :disabled="currentPage >= totalPages - 1"
+              @click="nextPage"
+              class="h-8 px-3 rounded-lg border border-gray-200 dark:border-gray-700 text-xs font-semibold text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            >
+              Next →
+            </button>
           </div>
         </div>
       </div>
@@ -126,6 +183,8 @@
 </template>
 
 <script setup lang="ts">
+defineOptions({ compatConfig: { MODE: 3 } });
+
 import axios from 'axios';
 import { computed, onMounted, ref } from 'vue';
 
@@ -227,46 +286,17 @@ const formatDate = (iso: string): string => {
   });
 };
 
-const typeBadge = (type: string): string => {
+const typeBadgeClass = (type: string): string => {
   const map: Record<string, string> = {
-    DEPOSIT: 'badge-success',
-    PAYMENT: 'badge-info',
-    WITHDRAWAL: 'badge-warning',
-    REVERSAL: 'badge-dark',
-    FEE: 'badge-warning',
-    ADJUSTMENT: 'badge-info',
+    DEPOSIT: 'bg-success-50 text-success-700 dark:bg-success-500/10 dark:text-success-400',
+    PAYMENT: 'bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-400',
+    WITHDRAWAL: 'bg-orange-50 text-orange-700 dark:bg-orange-500/10 dark:text-orange-400',
+    REVERSAL: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300',
+    FEE: 'bg-orange-50 text-orange-700 dark:bg-orange-500/10 dark:text-orange-400',
+    ADJUSTMENT: 'bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-400',
   };
-  return map[type] ?? 'badge-dark';
+  return map[type] ?? 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400';
 };
 
 onMounted(() => load(0));
 </script>
-
-<style scoped>
-.sui-filter {
-  padding: 0.3rem 0.6rem;
-  border: 1px solid #e9ecef;
-  border-radius: 0.4rem;
-  font-size: 0.78rem;
-  color: #344767;
-  outline: none;
-  background: #fff;
-}
-.sui-page-btn {
-  padding: 0.25rem 0.75rem;
-  border: 1px solid #e9ecef;
-  border-radius: 0.4rem;
-  background: #fff;
-  font-size: 0.75rem;
-  color: #344767;
-  cursor: pointer;
-  font-weight: 600;
-}
-.sui-page-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-.sui-page-btn:not(:disabled):hover {
-  background: #f8f9fa;
-}
-</style>

@@ -1,23 +1,33 @@
 <template>
-  <div id="app" class="sui-wrapper">
-    <ribbon></ribbon>
+  <div id="app" class="font-outfit">
+    <ribbon />
 
-    <!-- Sidebar — hidden on auth pages -->
-    <app-sidebar v-if="showSidebar" />
+    <template v-if="showSidebar">
+      <div class="min-h-screen xl:flex">
+        <app-sidebar />
+        <app-backdrop />
+        <div
+          class="flex-1 transition-all duration-300 ease-in-out min-w-0"
+          :class="isExpanded || isHovered ? 'lg:ml-[270px]' : 'lg:ml-[90px]'"
+        >
+          <app-header />
+          <div class="p-4 mx-auto max-w-screen-2xl md:p-6">
+            <router-view />
+          </div>
+        </div>
+      </div>
+    </template>
 
-    <!-- Main content -->
-    <div class="sui-main" :class="{ 'p-0': !showSidebar }">
-      <router-view></router-view>
+    <template v-else>
+      <router-view />
+    </template>
 
-      <b-modal id="login-page" v-model="loginModalOpen" hide-footer lazy>
-        <template #modal-title>
-          <span data-cy="loginTitle" id="login-title" v-text="t$('login.title')"></span>
-        </template>
-        <login-form></login-form>
-      </b-modal>
-
-      <jhi-footer v-if="showSidebar"></jhi-footer>
-    </div>
+    <b-modal id="login-page" v-model="loginModalOpen" hide-footer lazy>
+      <template #modal-title>
+        <span data-cy="loginTitle" id="login-title" v-text="t$('login.title')"></span>
+      </template>
+      <login-form />
+    </b-modal>
   </div>
 </template>
 
