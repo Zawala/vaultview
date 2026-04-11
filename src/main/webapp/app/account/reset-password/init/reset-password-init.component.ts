@@ -3,6 +3,8 @@ import { useI18n } from 'vue-i18n';
 import { useVuelidate } from '@vuelidate/core';
 import { email, maxLength, minLength, required } from '@vuelidate/validators';
 import axios from 'axios';
+import FullScreenLayout from '@/core/layout/FullScreenLayout.vue';
+import CommonGridShape from '@/core/layout/CommonGridShape.vue';
 
 const validations = {
   resetAccount: {
@@ -22,6 +24,7 @@ interface ResetAccount {
 export default defineComponent({
   compatConfig: { MODE: 3 },
   name: 'ResetPasswordInit',
+  components: { FullScreenLayout, CommonGridShape },
   validations,
   setup() {
     const error: Ref<string> = ref(null);

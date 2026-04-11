@@ -4,10 +4,13 @@ import axios from 'axios';
 import { useVuelidate } from '@vuelidate/core';
 import { maxLength, minLength, required, sameAs } from '@vuelidate/validators';
 import { useLoginModal } from '@/account/login-modal';
+import FullScreenLayout from '@/core/layout/FullScreenLayout.vue';
+import CommonGridShape from '@/core/layout/CommonGridShape.vue';
 
 export default defineComponent({
   compatConfig: { MODE: 3 },
   name: 'ResetPasswordFinish',
+  components: { FullScreenLayout, CommonGridShape },
   validations() {
     return {
       resetAccount: {

@@ -20,6 +20,7 @@ export default defineComponent({
     const threadData: Ref<any> = ref(null);
     const threadStats: Ref<any> = ref({});
     const updatingMetrics = ref(true);
+    const showMetricsModal = ref(false);
 
     return {
       metricsService,
@@ -27,6 +28,7 @@ export default defineComponent({
       threadData,
       threadStats,
       updatingMetrics,
+      showMetricsModal,
       formatDate,
       t$: useI18n().t,
     };
@@ -83,9 +85,7 @@ export default defineComponent({
         });
     },
     openModal(): void {
-      if ((<any>this.$refs.metricsModal).show) {
-        (<any>this.$refs.metricsModal).show();
-      }
+      this.showMetricsModal = true;
     },
     filterNaN(input: any): any {
       if (isNaN(input)) {

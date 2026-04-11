@@ -1,7 +1,7 @@
 {
   "health": {
     "title": "Health Checks",
-    "refresh.button": "Refresh",
+    "refreshButton": "Refresh",
     "stacktrace": "Stacktrace",
     "details": {
       "details": "Details",

@@ -1,11 +1,12 @@
 import { ref } from 'vue';
 import { defineStore } from 'pinia';
+import router from '@/router';
 
 export const useLoginModal = defineStore('login', () => {
   const loginModalOpen = ref(false);
 
   function showLogin() {
-    loginModalOpen.value = true;
+    router.push('/login');
   }
 
   function hideLogin() {

@@ -3,9 +3,12 @@ import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import ActivateService from './activate.service';
 import { useLoginModal } from '@/account/login-modal';
+import FullScreenLayout from '@/core/layout/FullScreenLayout.vue';
+import CommonGridShape from '@/core/layout/CommonGridShape.vue';
 
 export default defineComponent({
   compatConfig: { MODE: 3 },
+  components: { FullScreenLayout, CommonGridShape },
   setup() {
     const activateService = inject('activateService', () => new ActivateService(), true);
     const { showLogin } = useLoginModal();

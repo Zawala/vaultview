@@ -1,7 +1,7 @@
 {
   "metrics": {
     "title": "Application Metrics",
-    "refresh.button": "Refresh",
+    "refreshButton": "Refresh",
     "updating": "Updating...",
     "jvm": {
       "title": "JVM Metrics",

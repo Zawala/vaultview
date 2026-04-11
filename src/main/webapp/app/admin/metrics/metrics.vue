@@ -1,362 +1,420 @@
 <template>
   <div>
-    <h2>
-      <span id="metrics-page-heading" v-text="t$('metrics.title')" data-cy="metricsPageHeading"></span>
-      <button class="btn btn-primary float-right" @click="refresh()">
-        <font-awesome-icon icon="sync"></font-awesome-icon> <span v-text="t$('metrics[\'refresh.button\']')"></span>
+    <div class="flex items-center justify-between mb-6">
+      <h2 class="text-xl font-semibold text-gray-800 dark:text-white/90" data-cy="metricsPageHeading">{{ t$('metrics.title') }}</h2>
+      <button
+        class="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs hover:bg-brand-600 transition"
+        @click="refresh()"
+      >
+        <font-awesome-icon icon="sync" />
+        {{ t$('metrics.refreshButton') }}
       </button>
-    </h2>
+    </div>
 
-    <h3 v-text="t$('metrics.jvm.title')"></h3>
-    <div class="row" v-if="!updatingMetrics">
-      <div class="col-md-4">
-        <h4 v-text="t$('metrics.jvm.memory.title')"></h4>
-        <div>
-          <div v-for="(entry, key) of metrics.jvm" :key="key">
-            <span v-if="entry.max !== -1">
-              <span>{{ key }}</span> ({{ formatNumber1(entry.used / 1048576) }}M / {{ formatNumber1(entry.max / 1048576) }}M)
-            </span>
-            <span v-else>
-              <span>{{ key }}</span> {{ formatNumber1(entry.used / 1048576) }}M
-            </span>
-            <div>Committed : {{ formatNumber1(entry.committed / 1048576) }}M</div>
-            <b-progress v-if="entry.max !== -1" variant="success" animated :max="entry.max" striped>
-              <b-progress-bar :value="entry.used" :label="formatNumber1((entry.used * 100) / entry.max) + '%'"> </b-progress-bar>
-            </b-progress>
+    <!-- JVM Metrics -->
+    <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">{{ t$('metrics.jvm.title') }}</h3>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6" v-if="!updatingMetrics">
+      <!-- Memory -->
+      <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
+        <h4 class="text-sm font-semibold text-gray-800 dark:text-white/90 mb-3">{{ t$('metrics.jvm.memory.title') }}</h4>
+        <div v-for="(entry, key) of metrics.jvm" :key="key" class="mb-3">
+          <div class="text-xs text-gray-500 dark:text-gray-400 mb-1">
+            <span v-if="entry.max !== -1"
+              >{{ key }} ({{ formatNumber1(entry.used / 1048576) }}M / {{ formatNumber1(entry.max / 1048576) }}M)</span
+            >
+            <span v-else>{{ key }} {{ formatNumber1(entry.used / 1048576) }}M</span>
+          </div>
+          <div class="text-xs text-gray-400 dark:text-gray-500 mb-1">Committed: {{ formatNumber1(entry.committed / 1048576) }}M</div>
+          <div v-if="entry.max !== -1" class="h-2 w-full rounded-full bg-gray-100 dark:bg-gray-800">
+            <div class="h-2 rounded-full bg-success-500" :style="{ width: (entry.used * 100) / entry.max + '%' }"></div>
           </div>
         </div>
       </div>
-      <div class="col-md-4">
-        <h4 v-text="t$('metrics.jvm.threads.title')"></h4>
-        <span><span v-text="t$('metrics.jvm.threads.runnable')"></span> {{ threadStats.threadDumpRunnable }}</span>
-        <b-progress variant="success" :max="threadStats.threadDumpAll" striped>
-          <b-progress-bar
-            :value="threadStats.threadDumpRunnable"
-            :label="formatNumber1((threadStats.threadDumpRunnable * 100) / threadStats.threadDumpAll) + '%'"
-          >
-          </b-progress-bar>
-        </b-progress>
 
-        <span><span v-text="t$('metrics.jvm.threads.timedwaiting')"></span> ({{ threadStats.threadDumpTimedWaiting }})</span>
-        <b-progress variant="success" :max="threadStats.threadDumpAll" striped>
-          <b-progress-bar
-            :value="threadStats.threadDumpTimedWaiting"
-            :label="formatNumber1((threadStats.threadDumpTimedWaiting * 100) / threadStats.threadDumpAll) + '%'"
-          >
-          </b-progress-bar>
-        </b-progress>
-
-        <span><span v-text="t$('metrics.jvm.threads.waiting')"></span> ({{ threadStats.threadDumpWaiting }})</span>
-        <b-progress variant="success" :max="threadStats.threadDumpAll" striped>
-          <b-progress-bar
-            :value="threadStats.threadDumpWaiting"
-            :label="formatNumber1((threadStats.threadDumpWaiting * 100) / threadStats.threadDumpAll) + '%'"
-          >
-          </b-progress-bar>
-        </b-progress>
-
-        <span><span v-text="t$('metrics.jvm.threads.blocked')"></span> ({{ threadStats.threadDumpBlocked }})</span>
-        <b-progress variant="success" :max="threadStats.threadDumpAll" striped>
-          <b-progress-bar
-            :value="threadStats.threadDumpBlocked"
-            :label="formatNumber1((threadStats.threadDumpBlocked * 100) / threadStats.threadDumpAll) + '%'"
-          >
-          </b-progress-bar>
-        </b-progress>
-
-        <span
-          >Total: {{ threadStats.threadDumpAll }}
-          <a class="hand" v-b-modal.metricsModal data-toggle="modal" @click="openModal()" data-target="#threadDump">
-            <font-awesome-icon icon="eye"></font-awesome-icon>
+      <!-- Threads -->
+      <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
+        <h4 class="text-sm font-semibold text-gray-800 dark:text-white/90 mb-3">{{ t$('metrics.jvm.threads.title') }}</h4>
+        <div class="space-y-2.5">
+          <div>
+            <div class="flex justify-between text-xs text-gray-500 dark:text-gray-400 mb-1">
+              <span>{{ t$('metrics.jvm.threads.runnable') }}</span
+              ><span>{{ threadStats.threadDumpRunnable }}</span>
+            </div>
+            <div class="h-2 w-full rounded-full bg-gray-100 dark:bg-gray-800">
+              <div
+                class="h-2 rounded-full bg-success-500"
+                :style="{ width: (threadStats.threadDumpRunnable * 100) / (threadStats.threadDumpAll || 1) + '%' }"
+              ></div>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs text-gray-500 dark:text-gray-400 mb-1">
+              <span>{{ t$('metrics.jvm.threads.timedwaiting') }}</span
+              ><span>{{ threadStats.threadDumpTimedWaiting }}</span>
+            </div>
+            <div class="h-2 w-full rounded-full bg-gray-100 dark:bg-gray-800">
+              <div
+                class="h-2 rounded-full bg-warning-500"
+                :style="{ width: (threadStats.threadDumpTimedWaiting * 100) / (threadStats.threadDumpAll || 1) + '%' }"
+              ></div>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs text-gray-500 dark:text-gray-400 mb-1">
+              <span>{{ t$('metrics.jvm.threads.waiting') }}</span
+              ><span>{{ threadStats.threadDumpWaiting }}</span>
+            </div>
+            <div class="h-2 w-full rounded-full bg-gray-100 dark:bg-gray-800">
+              <div
+                class="h-2 rounded-full bg-warning-500"
+                :style="{ width: (threadStats.threadDumpWaiting * 100) / (threadStats.threadDumpAll || 1) + '%' }"
+              ></div>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs text-gray-500 dark:text-gray-400 mb-1">
+              <span>{{ t$('metrics.jvm.threads.blocked') }}</span
+              ><span>{{ threadStats.threadDumpBlocked }}</span>
+            </div>
+            <div class="h-2 w-full rounded-full bg-gray-100 dark:bg-gray-800">
+              <div
+                class="h-2 rounded-full bg-error-500"
+                :style="{ width: (threadStats.threadDumpBlocked * 100) / (threadStats.threadDumpAll || 1) + '%' }"
+              ></div>
+            </div>
+          </div>
+        </div>
+        <div class="mt-3 text-sm text-gray-600 dark:text-gray-400">
+          Total: {{ threadStats.threadDumpAll }}
+          <a class="cursor-pointer text-brand-500 hover:text-brand-600 ml-2" @click="openModal()">
+            <font-awesome-icon icon="eye" />
           </a>
-        </span>
+        </div>
       </div>
-      <div class="col-md-4">
-        <h4>System</h4>
-        <div class="row" v-if="!updatingMetrics">
-          <div class="col-md-4">Uptime</div>
-          <div class="col-md-8 text-right">{{ convertMillisecondsToDuration(metrics.processMetrics['process.uptime']) }}</div>
-        </div>
-        <div class="row" v-if="!updatingMetrics">
-          <div class="col-md-4">Start time</div>
-          <div class="col-md-8 text-right">{{ formatDate(metrics.processMetrics['process.start.time']) }}</div>
-        </div>
-        <div class="row" v-if="!updatingMetrics">
-          <div class="col-md-9">Process CPU usage</div>
-          <div class="col-md-3 text-right">{{ formatNumber2(100 * metrics.processMetrics['process.cpu.usage']) }} %</div>
-        </div>
-        <b-progress variant="success" :max="100" striped>
-          <b-progress-bar
-            :value="100 * metrics.processMetrics['process.cpu.usage']"
-            :label="formatNumber1(100 * metrics.processMetrics['process.cpu.usage']) + '%'"
-          >
-          </b-progress-bar>
-        </b-progress>
-        <div class="row" v-if="!updatingMetrics">
-          <div class="col-md-9">System CPU usage</div>
-          <div class="col-md-3 text-right">{{ formatNumber2(100 * metrics.processMetrics['system.cpu.usage']) }} %</div>
-        </div>
-        <b-progress variant="success" :max="100" striped>
-          <b-progress-bar
-            :value="100 * metrics.processMetrics['system.cpu.usage']"
-            :label="formatNumber1(100 * metrics.processMetrics['system.cpu.usage']) + '%'"
-          >
-          </b-progress-bar>
-        </b-progress>
-        <div class="row" v-if="!updatingMetrics">
-          <div class="col-md-9">System CPU count</div>
-          <div class="col-md-3 text-right">{{ metrics.processMetrics['system.cpu.count'] }}</div>
-        </div>
-        <div class="row" v-if="!updatingMetrics">
-          <div class="col-md-9">System 1m Load average</div>
-          <div class="col-md-3 text-right">{{ formatNumber2(metrics.processMetrics['system.load.average.1m']) }}</div>
-        </div>
-        <div class="row" v-if="!updatingMetrics">
-          <div class="col-md-9">Process files max</div>
-          <div class="col-md-3 text-right">{{ formatNumber1(metrics.processMetrics['process.files.max']) }}</div>
-        </div>
-        <div class="row" v-if="!updatingMetrics">
-          <div class="col-md-9">Process files open</div>
-          <div class="col-md-3 text-right">{{ formatNumber1(metrics.processMetrics['process.files.open']) }}</div>
+
+      <!-- System -->
+      <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
+        <h4 class="text-sm font-semibold text-gray-800 dark:text-white/90 mb-3">System</h4>
+        <div class="space-y-2 text-sm text-gray-600 dark:text-gray-400">
+          <div class="flex justify-between">
+            <span>Uptime</span><span>{{ convertMillisecondsToDuration(metrics.processMetrics['process.uptime']) }}</span>
+          </div>
+          <div class="flex justify-between">
+            <span>Start time</span><span>{{ formatDate(metrics.processMetrics['process.start.time']) }}</span>
+          </div>
+          <div class="flex justify-between">
+            <span>Process CPU</span><span>{{ formatNumber2(100 * metrics.processMetrics['process.cpu.usage']) }}%</span>
+          </div>
+          <div class="h-2 w-full rounded-full bg-gray-100 dark:bg-gray-800">
+            <div class="h-2 rounded-full bg-success-500" :style="{ width: 100 * metrics.processMetrics['process.cpu.usage'] + '%' }"></div>
+          </div>
+          <div class="flex justify-between">
+            <span>System CPU</span><span>{{ formatNumber2(100 * metrics.processMetrics['system.cpu.usage']) }}%</span>
+          </div>
+          <div class="h-2 w-full rounded-full bg-gray-100 dark:bg-gray-800">
+            <div class="h-2 rounded-full bg-success-500" :style="{ width: 100 * metrics.processMetrics['system.cpu.usage'] + '%' }"></div>
+          </div>
+          <div class="flex justify-between">
+            <span>CPU count</span><span>{{ metrics.processMetrics['system.cpu.count'] }}</span>
+          </div>
+          <div class="flex justify-between">
+            <span>Load avg 1m</span><span>{{ formatNumber2(metrics.processMetrics['system.load.average.1m']) }}</span>
+          </div>
         </div>
       </div>
     </div>
 
-    <h3 v-text="t$('metrics.jvm.gc.title')"></h3>
-    <div class="row" v-if="!updatingMetrics && isObjectExisting(metrics, 'garbageCollector')">
-      <div class="col-md-4">
-        <div>
-          <span>
-            GC Live Data Size/GC Max Data Size ({{ formatNumber1(metrics.garbageCollector['jvm.gc.live.data.size'] / 1048576) }}M /
+    <!-- GC -->
+    <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">{{ t$('metrics.jvm.gc.title') }}</h3>
+    <div v-if="!updatingMetrics && isObjectExisting(metrics, 'garbageCollector')" class="mb-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+        <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
+          <div class="text-xs text-gray-500 dark:text-gray-400 mb-2">
+            GC Live/Max Data Size ({{ formatNumber1(metrics.garbageCollector['jvm.gc.live.data.size'] / 1048576) }}M /
             {{ formatNumber1(metrics.garbageCollector['jvm.gc.max.data.size'] / 1048576) }}M)
-          </span>
-          <b-progress variant="success" :max="metrics.garbageCollector['jvm.gc.max.data.size']" striped>
-            <b-progress-bar
-              :value="metrics.garbageCollector['jvm.gc.live.data.size']"
-              :label="
-                formatNumber2(
-                  (100 * metrics.garbageCollector['jvm.gc.live.data.size']) / metrics.garbageCollector['jvm.gc.max.data.size'],
-                ) + '%'
-              "
-            >
-            </b-progress-bar>
-          </b-progress>
+          </div>
+          <div class="h-2 w-full rounded-full bg-gray-100 dark:bg-gray-800">
+            <div
+              class="h-2 rounded-full bg-success-500"
+              :style="{
+                width: (100 * metrics.garbageCollector['jvm.gc.live.data.size']) / metrics.garbageCollector['jvm.gc.max.data.size'] + '%',
+              }"
+            ></div>
+          </div>
         </div>
-      </div>
-      <div class="col-md-4">
-        <div>
-          <span>
-            GC Memory Promoted/GC Memory Allocated ({{ formatNumber1(metrics.garbageCollector['jvm.gc.memory.promoted'] / 1048576) }}M /
+        <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
+          <div class="text-xs text-gray-500 dark:text-gray-400 mb-2">
+            GC Promoted/Allocated ({{ formatNumber1(metrics.garbageCollector['jvm.gc.memory.promoted'] / 1048576) }}M /
             {{ formatNumber1(metrics.garbageCollector['jvm.gc.memory.allocated'] / 1048576) }}M)
-          </span>
-          <b-progress variant="success" :max="metrics.garbageCollector['jvm.gc.memory.allocated']" striped>
-            <b-progress-bar
-              :value="metrics.garbageCollector['jvm.gc.memory.promoted']"
-              :label="
-                formatNumber2(
-                  (100 * metrics.garbageCollector['jvm.gc.memory.promoted']) / metrics.garbageCollector['jvm.gc.memory.allocated'],
-                ) + '%'
-              "
-            >
-            </b-progress-bar>
-          </b-progress>
+          </div>
+          <div class="h-2 w-full rounded-full bg-gray-100 dark:bg-gray-800">
+            <div
+              class="h-2 rounded-full bg-success-500"
+              :style="{
+                width:
+                  (100 * metrics.garbageCollector['jvm.gc.memory.promoted']) / metrics.garbageCollector['jvm.gc.memory.allocated'] + '%',
+              }"
+            ></div>
+          </div>
+        </div>
+        <div class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
+          <div class="text-sm text-gray-600 dark:text-gray-400 space-y-1">
+            <div class="flex justify-between">
+              <span>Classes loaded</span><span>{{ metrics.garbageCollector.classesLoaded }}</span>
+            </div>
+            <div class="flex justify-between">
+              <span>Classes unloaded</span><span>{{ metrics.garbageCollector.classesUnloaded }}</span>
+            </div>
+          </div>
         </div>
       </div>
-      <div class="col-md-4">
-        <div class="row">
-          <div class="col-md-9">Classes loaded</div>
-          <div class="col-md-3 text-right">{{ metrics.garbageCollector.classesLoaded }}</div>
-        </div>
-        <div class="row">
-          <div class="col-md-9">Classes unloaded</div>
-          <div class="col-md-3 text-right">{{ metrics.garbageCollector.classesUnloaded }}</div>
+      <div class="overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-800">
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-800">
+            <thead>
+              <tr class="bg-gray-50 dark:bg-white/[0.03]">
+                <th class="px-5 py-3 text-left text-sm font-medium text-gray-500 dark:text-gray-400"></th>
+                <th class="px-5 py-3 text-right text-sm font-medium text-gray-500 dark:text-gray-400">
+                  {{ t$('metrics.servicesstats.table.count') }}
+                </th>
+                <th class="px-5 py-3 text-right text-sm font-medium text-gray-500 dark:text-gray-400">
+                  {{ t$('metrics.servicesstats.table.mean') }}
+                </th>
+                <th class="px-5 py-3 text-right text-sm font-medium text-gray-500 dark:text-gray-400">
+                  {{ t$('metrics.servicesstats.table.min') }}
+                </th>
+                <th class="px-5 py-3 text-right text-sm font-medium text-gray-500 dark:text-gray-400">p50</th>
+                <th class="px-5 py-3 text-right text-sm font-medium text-gray-500 dark:text-gray-400">p75</th>
+                <th class="px-5 py-3 text-right text-sm font-medium text-gray-500 dark:text-gray-400">p95</th>
+                <th class="px-5 py-3 text-right text-sm font-medium text-gray-500 dark:text-gray-400">p99</th>
+                <th class="px-5 py-3 text-right text-sm font-medium text-gray-500 dark:text-gray-400">
+                  {{ t$('metrics.servicesstats.table.max') }}
+                </th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200 dark:divide-gray-800">
+              <tr>
+                <td class="px-5 py-3 text-sm text-gray-800 dark:text-white/90">jvm.gc.pause</td>
+                <td class="px-5 py-3 text-sm text-right text-gray-600 dark:text-gray-400">
+                  {{ metrics.garbageCollector['jvm.gc.pause'].count }}
+                </td>
+                <td class="px-5 py-3 text-sm text-right text-gray-600 dark:text-gray-400">
+                  {{ formatNumber2(metrics.garbageCollector['jvm.gc.pause'].mean) }}
+                </td>
+                <td class="px-5 py-3 text-sm text-right text-gray-600 dark:text-gray-400">
+                  {{ formatNumber2(metrics.garbageCollector['jvm.gc.pause']['0.0']) }}
+                </td>
+                <td class="px-5 py-3 text-sm text-right text-gray-600 dark:text-gray-400">
+                  {{ formatNumber2(metrics.garbageCollector['jvm.gc.pause']['0.5']) }}
+                </td>
+                <td class="px-5 py-3 text-sm text-right text-gray-600 dark:text-gray-400">
+                  {{ formatNumber2(metrics.garbageCollector['jvm.gc.pause']['0.75']) }}
+                </td>
+                <td class="px-5 py-3 text-sm text-right text-gray-600 dark:text-gray-400">
+                  {{ formatNumber2(metrics.garbageCollector['jvm.gc.pause']['0.95']) }}
+                </td>
+                <td class="px-5 py-3 text-sm text-right text-gray-600 dark:text-gray-400">
+                  {{ formatNumber2(metrics.garbageCollector['jvm.gc.pause']['0.99']) }}
+                </td>
+                <td class="px-5 py-3 text-sm text-right text-gray-600 dark:text-gray-400">
+                  {{ formatNumber2(metrics.garbageCollector['jvm.gc.pause'].max) }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
-      <div class="table-responsive">
-        <table class="table table-striped" aria-describedby="Jvm gc">
+    </div>
+
+    <!-- HTTP Requests -->
+    <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">{{ t$('metrics.jvm.http.title') }}</h3>
+    <div
+      v-if="!updatingMetrics && isObjectExisting(metrics, 'http.server.requests')"
+      class="overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-800 mb-6"
+    >
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-800">
           <thead>
-            <tr>
-              <th scope="col"></th>
-              <th scope="col" class="text-right" v-text="t$('metrics.servicesstats.table.count')"></th>
-              <th scope="col" class="text-right" v-text="t$('metrics.servicesstats.table.mean')"></th>
-              <th scope="col" class="text-right" v-text="t$('metrics.servicesstats.table.min')"></th>
-              <th scope="col" class="text-right" v-text="t$('metrics.servicesstats.table.p50')"></th>
-              <th scope="col" class="text-right" v-text="t$('metrics.servicesstats.table.p75')"></th>
-              <th scope="col" class="text-right" v-text="t$('metrics.servicesstats.table.p95')"></th>
-              <th scope="col" class="text-right" v-text="t$('metrics.servicesstats.table.p99')"></th>
-              <th scope="col" class="text-right" v-text="t$('metrics.servicesstats.table.max')"></th>
+            <tr class="bg-gray-50 dark:bg-white/[0.03]">
+              <th class="px-5 py-3 text-left text-sm font-medium text-gray-500 dark:text-gray-400">
+                {{ t$('metrics.jvm.http.table.code') }}
+              </th>
+              <th class="px-5 py-3 text-left text-sm font-medium text-gray-500 dark:text-gray-400">
+                {{ t$('metrics.jvm.http.table.count') }}
+              </th>
+              <th class="px-5 py-3 text-right text-sm font-medium text-gray-500 dark:text-gray-400">
+                {{ t$('metrics.jvm.http.table.mean') }}
+              </th>
+              <th class="px-5 py-3 text-right text-sm font-medium text-gray-500 dark:text-gray-400">
+                {{ t$('metrics.jvm.http.table.max') }}
+              </th>
             </tr>
           </thead>
-          <tbody>
-            <tr>
-              <td>jvm.gc.pause</td>
-              <td class="text-right">{{ metrics.garbageCollector['jvm.gc.pause'].count }}</td>
-              <td class="text-right">{{ formatNumber2(metrics.garbageCollector['jvm.gc.pause'].mean) }}</td>
-              <td class="text-right">{{ formatNumber2(metrics.garbageCollector['jvm.gc.pause']['0.0']) }}</td>
-              <td class="text-right">{{ formatNumber2(metrics.garbageCollector['jvm.gc.pause']['0.5']) }}</td>
-              <td class="text-right">{{ formatNumber2(metrics.garbageCollector['jvm.gc.pause']['0.75']) }}</td>
-              <td class="text-right">{{ formatNumber2(metrics.garbageCollector['jvm.gc.pause']['0.95']) }}</td>
-              <td class="text-right">{{ formatNumber2(metrics.garbageCollector['jvm.gc.pause']['0.99']) }}</td>
-              <td class="text-right">{{ formatNumber2(metrics.garbageCollector['jvm.gc.pause'].max) }}</td>
+          <tbody class="divide-y divide-gray-200 dark:divide-gray-800">
+            <tr v-for="(entry, key) of metrics['http.server.requests']['percode']" :key="key">
+              <td class="px-5 py-3 text-sm text-gray-800 dark:text-white/90">{{ key }}</td>
+              <td class="px-5 py-3">
+                <div class="flex items-center gap-2">
+                  <div class="h-2 flex-1 rounded-full bg-gray-100 dark:bg-gray-800">
+                    <div
+                      class="h-2 rounded-full bg-success-500"
+                      :style="{ width: (entry.count * 100) / metrics['http.server.requests']['all'].count + '%' }"
+                    ></div>
+                  </div>
+                  <span class="text-sm text-gray-600 dark:text-gray-400">{{ formatNumber1(entry.count) }}</span>
+                </div>
+              </td>
+              <td class="px-5 py-3 text-sm text-right text-gray-600 dark:text-gray-400">{{ formatNumber2(filterNaN(entry.mean)) }}</td>
+              <td class="px-5 py-3 text-sm text-right text-gray-600 dark:text-gray-400">{{ formatNumber2(entry.max) }}</td>
             </tr>
           </tbody>
         </table>
       </div>
     </div>
 
-    <h3 v-text="t$('metrics.jvm.http.title')"></h3>
-    <table
-      class="table table-striped"
-      v-if="!updatingMetrics && isObjectExisting(metrics, 'http.server.requests')"
-      aria-describedby="Jvm http"
-    >
-      <thead>
-        <tr>
-          <th scope="col" v-text="t$('metrics.jvm.http.table.code')"></th>
-          <th scope="col" v-text="t$('metrics.jvm.http.table.count')"></th>
-          <th scope="col" class="text-right" v-text="t$('metrics.jvm.http.table.mean')"></th>
-          <th scope="col" class="text-right" v-text="t$('metrics.jvm.http.table.max')"></th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="(entry, key) of metrics['http.server.requests']['percode']" :key="key">
-          <td>{{ key }}</td>
-          <td>
-            <b-progress variant="success" animated :max="metrics['http.server.requests']['all'].count" striped>
-              <b-progress-bar :value="entry.count" :label="formatNumber1(entry.count)"></b-progress-bar>
-            </b-progress>
-          </td>
-          <td class="text-right">
-            {{ formatNumber2(filterNaN(entry.mean)) }}
-          </td>
-          <td class="text-right">{{ formatNumber2(entry.max) }}</td>
-        </tr>
-      </tbody>
-    </table>
-
-    <h3>Endpoints requests (time in millisecond)</h3>
-    <div class="table-responsive" v-if="!updatingMetrics">
-      <table class="table table-striped" aria-describedby="Endpoint">
-        <thead>
-          <tr>
-            <th scope="col">Method</th>
-            <th scope="col">Endpoint url</th>
-            <th scope="col" class="text-right">Count</th>
-            <th scope="col" class="text-right">Mean</th>
-          </tr>
-        </thead>
-        <tbody>
-          <template v-for="(entry, entryKey) of metrics.services">
-            <tr v-for="(method, methodKey) of entry" :key="entryKey + '-' + methodKey">
-              <td>{{ methodKey }}</td>
-              <td>{{ entryKey }}</td>
-              <td class="text-right">{{ method.count }}</td>
-              <td class="text-right">{{ formatNumber2(method.mean) }}</td>
+    <!-- Endpoints -->
+    <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">Endpoints requests (time in millisecond)</h3>
+    <div v-if="!updatingMetrics" class="overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-800 mb-6">
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-800">
+          <thead>
+            <tr class="bg-gray-50 dark:bg-white/[0.03]">
+              <th class="px-5 py-3 text-left text-sm font-medium text-gray-500 dark:text-gray-400">Method</th>
+              <th class="px-5 py-3 text-left text-sm font-medium text-gray-500 dark:text-gray-400">Endpoint url</th>
+              <th class="px-5 py-3 text-right text-sm font-medium text-gray-500 dark:text-gray-400">Count</th>
+              <th class="px-5 py-3 text-right text-sm font-medium text-gray-500 dark:text-gray-400">Mean</th>
             </tr>
-          </template>
-        </tbody>
-      </table>
+          </thead>
+          <tbody class="divide-y divide-gray-200 dark:divide-gray-800">
+            <template v-for="(entry, entryKey) of metrics.services">
+              <tr v-for="(method, methodKey) of entry" :key="entryKey + '-' + methodKey">
+                <td class="px-5 py-3 text-sm text-gray-800 dark:text-white/90">{{ methodKey }}</td>
+                <td class="px-5 py-3 text-sm text-gray-600 dark:text-gray-400">{{ entryKey }}</td>
+                <td class="px-5 py-3 text-sm text-right text-gray-600 dark:text-gray-400">{{ method.count }}</td>
+                <td class="px-5 py-3 text-sm text-right text-gray-600 dark:text-gray-400">{{ formatNumber2(method.mean) }}</td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+      </div>
     </div>
 
-    <h3 v-text="t$('metrics.cache.title')"></h3>
-    <div class="table-responsive" v-if="!updatingMetrics && isObjectExisting(metrics, 'cache')">
-      <table class="table table-striped" aria-describedby="Cache">
-        <thead>
-          <tr>
-            <th scope="col" v-text="t$('metrics.cache.cachename')"></th>
-            <th scope="col" class="text-right" data-translate="metrics.cache.hits">Cache Hits</th>
-            <th scope="col" class="text-right" data-translate="metrics.cache.misses">Cache Misses</th>
-            <th scope="col" class="text-right" data-translate="metrics.cache.gets">Cache Gets</th>
-            <th scope="col" class="text-right" data-translate="metrics.cache.puts">Cache Puts</th>
-            <th scope="col" class="text-right" data-translate="metrics.cache.removals">Cache Removals</th>
-            <th scope="col" class="text-right" data-translate="metrics.cache.evictions">Cache Evictions</th>
-            <th scope="col" class="text-right" data-translate="metrics.cache.hitPercent">Cache Hit %</th>
-            <th scope="col" class="text-right" data-translate="metrics.cache.missPercent">Cache Miss %</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="(entry, key) of metrics.cache" :key="key">
-            <td>{{ key }}</td>
-            <td class="text-right">{{ entry['cache.gets.hit'] }}</td>
-            <td class="text-right">{{ entry['cache.gets.miss'] }}</td>
-            <td class="text-right">{{ entry['cache.gets.hit'] + entry['cache.gets.miss'] }}</td>
-            <td class="text-right">{{ entry['cache.puts'] }}</td>
-            <td class="text-right">{{ entry['cache.removals'] }}</td>
-            <td class="text-right">{{ entry['cache.evictions'] }}</td>
-            <td class="text-right">
-              {{ formatNumber2(filterNaN((100 * entry['cache.gets.hit']) / (entry['cache.gets.hit'] + entry['cache.gets.miss']))) }}
-            </td>
-            <td class="text-right">
-              {{ formatNumber2(filterNaN((100 * entry['cache.gets.miss']) / (entry['cache.gets.hit'] + entry['cache.gets.miss']))) }}
-            </td>
-          </tr>
-        </tbody>
-      </table>
+    <!-- Cache -->
+    <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">{{ t$('metrics.cache.title') }}</h3>
+    <div
+      v-if="!updatingMetrics && isObjectExisting(metrics, 'cache')"
+      class="overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-800 mb-6"
+    >
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-800">
+          <thead>
+            <tr class="bg-gray-50 dark:bg-white/[0.03]">
+              <th class="px-5 py-3 text-left text-sm font-medium text-gray-500 dark:text-gray-400">{{ t$('metrics.cache.cachename') }}</th>
+              <th class="px-5 py-3 text-right text-sm font-medium text-gray-500 dark:text-gray-400">Hits</th>
+              <th class="px-5 py-3 text-right text-sm font-medium text-gray-500 dark:text-gray-400">Misses</th>
+              <th class="px-5 py-3 text-right text-sm font-medium text-gray-500 dark:text-gray-400">Gets</th>
+              <th class="px-5 py-3 text-right text-sm font-medium text-gray-500 dark:text-gray-400">Puts</th>
+              <th class="px-5 py-3 text-right text-sm font-medium text-gray-500 dark:text-gray-400">Removals</th>
+              <th class="px-5 py-3 text-right text-sm font-medium text-gray-500 dark:text-gray-400">Evictions</th>
+              <th class="px-5 py-3 text-right text-sm font-medium text-gray-500 dark:text-gray-400">Hit %</th>
+              <th class="px-5 py-3 text-right text-sm font-medium text-gray-500 dark:text-gray-400">Miss %</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-200 dark:divide-gray-800">
+            <tr v-for="(entry, key) of metrics.cache" :key="key">
+              <td class="px-5 py-3 text-sm text-gray-800 dark:text-white/90">{{ key }}</td>
+              <td class="px-5 py-3 text-sm text-right text-gray-600 dark:text-gray-400">{{ entry['cache.gets.hit'] }}</td>
+              <td class="px-5 py-3 text-sm text-right text-gray-600 dark:text-gray-400">{{ entry['cache.gets.miss'] }}</td>
+              <td class="px-5 py-3 text-sm text-right text-gray-600 dark:text-gray-400">
+                {{ entry['cache.gets.hit'] + entry['cache.gets.miss'] }}
+              </td>
+              <td class="px-5 py-3 text-sm text-right text-gray-600 dark:text-gray-400">{{ entry['cache.puts'] }}</td>
+              <td class="px-5 py-3 text-sm text-right text-gray-600 dark:text-gray-400">{{ entry['cache.removals'] }}</td>
+              <td class="px-5 py-3 text-sm text-right text-gray-600 dark:text-gray-400">{{ entry['cache.evictions'] }}</td>
+              <td class="px-5 py-3 text-sm text-right text-gray-600 dark:text-gray-400">
+                {{ formatNumber2(filterNaN((100 * entry['cache.gets.hit']) / (entry['cache.gets.hit'] + entry['cache.gets.miss']))) }}
+              </td>
+              <td class="px-5 py-3 text-sm text-right text-gray-600 dark:text-gray-400">
+                {{ formatNumber2(filterNaN((100 * entry['cache.gets.miss']) / (entry['cache.gets.hit'] + entry['cache.gets.miss']))) }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
 
-    <h3 v-text="t$('metrics.datasource.title')"></h3>
-    <div class="table-responsive" v-if="!updatingMetrics && isObjectExistingAndNotEmpty(metrics, 'databases')">
-      <table class="table table-striped" aria-describedby="Connection pool">
-        <thead>
-          <tr>
-            <th scope="col">
-              <span v-text="t$('metrics.datasource.usage')"></span> (active: {{ metrics.databases.active.value }}, min:
-              {{ metrics.databases.min.value }}, max: {{ metrics.databases.max.value }}, idle: {{ metrics.databases.idle.value }})
-            </th>
-            <th scope="col" class="text-right" v-text="t$('metrics.datasource.count')"></th>
-            <th scope="col" class="text-right" v-text="t$('metrics.datasource.mean')"></th>
-            <th scope="col" class="text-right" v-text="t$('metrics.servicesstats.table.min')"></th>
-            <th scope="col" class="text-right" v-text="t$('metrics.servicesstats.table.p50')"></th>
-            <th scope="col" class="text-right" v-text="t$('metrics.servicesstats.table.p75')"></th>
-            <th scope="col" class="text-right" v-text="t$('metrics.servicesstats.table.p95')"></th>
-            <th scope="col" class="text-right" v-text="t$('metrics.servicesstats.table.p99')"></th>
-            <th scope="col" class="text-right" v-text="t$('metrics.datasource.max')"></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Acquire</td>
-            <td class="text-right">{{ metrics.databases.acquire.count }}</td>
-            <td class="text-right">{{ formatNumber2(filterNaN(metrics.databases.acquire.mean)) }}</td>
-            <td class="text-right">{{ formatNumber2(metrics.databases.acquire['0.0']) }}</td>
-            <td class="text-right">{{ formatNumber2(metrics.databases.acquire['0.5']) }}</td>
-            <td class="text-right">{{ formatNumber2(metrics.databases.acquire['0.75']) }}</td>
-            <td class="text-right">{{ formatNumber2(metrics.databases.acquire['0.95']) }}</td>
-            <td class="text-right">{{ formatNumber2(metrics.databases.acquire['0.99']) }}</td>
-            <td class="text-right">{{ formatNumber2(filterNaN(metrics.databases.acquire.max)) }}</td>
-          </tr>
-          <tr>
-            <td>Creation</td>
-            <td class="text-right">{{ metrics.databases.creation.count }}</td>
-            <td class="text-right">{{ formatNumber2(filterNaN(metrics.databases.creation.mean)) }}</td>
-            <td class="text-right">{{ formatNumber2(metrics.databases.creation['0.0']) }}</td>
-            <td class="text-right">{{ formatNumber2(metrics.databases.creation['0.5']) }}</td>
-            <td class="text-right">{{ formatNumber2(metrics.databases.creation['0.75']) }}</td>
-            <td class="text-right">{{ formatNumber2(metrics.databases.creation['0.95']) }}</td>
-            <td class="text-right">{{ formatNumber2(metrics.databases.creation['0.99']) }}</td>
-            <td class="text-right">{{ formatNumber2(filterNaN(metrics.databases.creation.max)) }}</td>
-          </tr>
-          <tr>
-            <td>Usage</td>
-            <td class="text-right">{{ metrics.databases.usage.count }}</td>
-            <td class="text-right">{{ formatNumber2(filterNaN(metrics.databases.usage.mean)) }}</td>
-            <td class="text-right">{{ formatNumber2(metrics.databases.usage['0.0']) }}</td>
-            <td class="text-right">{{ formatNumber2(metrics.databases.usage['0.5']) }}</td>
-            <td class="text-right">{{ formatNumber2(metrics.databases.usage['0.75']) }}</td>
-            <td class="text-right">{{ formatNumber2(metrics.databases.usage['0.95']) }}</td>
-            <td class="text-right">{{ formatNumber2(metrics.databases.usage['0.99']) }}</td>
-            <td class="text-right">{{ formatNumber2(filterNaN(metrics.databases.usage.max)) }}</td>
-          </tr>
-        </tbody>
-      </table>
+    <!-- DataSource -->
+    <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90 mb-4">{{ t$('metrics.datasource.title') }}</h3>
+    <div
+      v-if="!updatingMetrics && isObjectExistingAndNotEmpty(metrics, 'databases')"
+      class="overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-800 mb-6"
+    >
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-800">
+          <thead>
+            <tr class="bg-gray-50 dark:bg-white/[0.03]">
+              <th class="px-5 py-3 text-left text-sm font-medium text-gray-500 dark:text-gray-400">
+                {{ t$('metrics.datasource.usage') }} (active: {{ metrics.databases.active.value }}, min: {{ metrics.databases.min.value }},
+                max: {{ metrics.databases.max.value }}, idle: {{ metrics.databases.idle.value }})
+              </th>
+              <th class="px-5 py-3 text-right text-sm font-medium text-gray-500 dark:text-gray-400">Count</th>
+              <th class="px-5 py-3 text-right text-sm font-medium text-gray-500 dark:text-gray-400">Mean</th>
+              <th class="px-5 py-3 text-right text-sm font-medium text-gray-500 dark:text-gray-400">Min</th>
+              <th class="px-5 py-3 text-right text-sm font-medium text-gray-500 dark:text-gray-400">p50</th>
+              <th class="px-5 py-3 text-right text-sm font-medium text-gray-500 dark:text-gray-400">p75</th>
+              <th class="px-5 py-3 text-right text-sm font-medium text-gray-500 dark:text-gray-400">p95</th>
+              <th class="px-5 py-3 text-right text-sm font-medium text-gray-500 dark:text-gray-400">p99</th>
+              <th class="px-5 py-3 text-right text-sm font-medium text-gray-500 dark:text-gray-400">Max</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-200 dark:divide-gray-800">
+            <tr v-for="name in ['acquire', 'creation', 'usage']" :key="name">
+              <td class="px-5 py-3 text-sm text-gray-800 dark:text-white/90 capitalize">{{ name }}</td>
+              <td class="px-5 py-3 text-sm text-right text-gray-600 dark:text-gray-400">{{ metrics.databases[name].count }}</td>
+              <td class="px-5 py-3 text-sm text-right text-gray-600 dark:text-gray-400">
+                {{ formatNumber2(filterNaN(metrics.databases[name].mean)) }}
+              </td>
+              <td class="px-5 py-3 text-sm text-right text-gray-600 dark:text-gray-400">
+                {{ formatNumber2(metrics.databases[name]['0.0']) }}
+              </td>
+              <td class="px-5 py-3 text-sm text-right text-gray-600 dark:text-gray-400">
+                {{ formatNumber2(metrics.databases[name]['0.5']) }}
+              </td>
+              <td class="px-5 py-3 text-sm text-right text-gray-600 dark:text-gray-400">
+                {{ formatNumber2(metrics.databases[name]['0.75']) }}
+              </td>
+              <td class="px-5 py-3 text-sm text-right text-gray-600 dark:text-gray-400">
+                {{ formatNumber2(metrics.databases[name]['0.95']) }}
+              </td>
+              <td class="px-5 py-3 text-sm text-right text-gray-600 dark:text-gray-400">
+                {{ formatNumber2(metrics.databases[name]['0.99']) }}
+              </td>
+              <td class="px-5 py-3 text-sm text-right text-gray-600 dark:text-gray-400">
+                {{ formatNumber2(filterNaN(metrics.databases[name].max)) }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
 
-    <b-modal ref="metricsModal" size="lg">
-      <template #modal-title>
-        <h4 class="modal-title" id="showMetricsLabel" v-text="t$('metrics.jvm.threads.dump.title')"></h4>
-      </template>
-      <metrics-modal :thread-dump="threadData"></metrics-modal>
-    </b-modal>
+    <!-- Thread dump modal -->
+    <div v-if="showMetricsModal" class="fixed inset-0 z-[99999] flex items-center justify-center">
+      <div class="fixed inset-0 bg-gray-400/50 backdrop-blur-sm" @click="showMetricsModal = false"></div>
+      <div
+        class="relative w-full max-w-3xl max-h-[80vh] overflow-y-auto rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900"
+      >
+        <div class="flex items-center justify-between mb-4">
+          <h4 class="text-lg font-semibold text-gray-800 dark:text-white/90">{{ t$('metrics.jvm.threads.dump.title') }}</h4>
+          <button @click="showMetricsModal = false" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <path d="M15 5L5 15M5 5l10 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+        <metrics-modal :thread-dump="threadData"></metrics-modal>
+      </div>
+    </div>
   </div>
 </template>
 

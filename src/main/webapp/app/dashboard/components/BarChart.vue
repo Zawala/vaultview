@@ -49,23 +49,17 @@
       </div>
 
       <!-- Legend items -->
-      <div class="row mt-3" v-if="items && items.length">
-        <div v-for="(item, i) in items" :key="`item-${i}`" class="col-6 col-sm-3 mb-2">
-          <div class="d-flex align-items-center gap-2">
-            <div
-              class="stat-icon d-flex align-items-center justify-content-center rounded"
-              :class="`bg-gradient-${item.icon.color}`"
-              style="width: 28px; height: 28px; font-size: 0.65rem; color: #fff; flex-shrink: 0"
-            >
-              <font-awesome-icon :icon="item.icon.component" />
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3" v-if="items && items.length">
+        <div v-for="(item, i) in items" :key="`item-${i}`" class="flex items-center gap-2">
+          <div class="flex items-center justify-center rounded w-7 h-7 text-[0.65rem] text-white flex-shrink-0 bg-brand-500">
+            <font-awesome-icon :icon="item.icon.component" />
+          </div>
+          <div>
+            <div class="text-[0.7rem] text-gray-500 dark:text-gray-400 uppercase font-bold tracking-wide">
+              {{ item.label }}
             </div>
-            <div>
-              <div style="font-size: 0.7rem; color: #8392ab; text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em">
-                {{ item.label }}
-              </div>
-              <div style="font-size: 0.875rem; font-weight: 700; color: #344767">
-                {{ item.progress.content }}
-              </div>
+            <div class="text-sm font-bold text-gray-800 dark:text-white/90">
+              {{ item.progress.content }}
             </div>
           </div>
         </div>

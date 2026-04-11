@@ -2,10 +2,8 @@
   "settings": {
     "title": "User settings for [<strong>{ username }</strong>]",
     "form": {
-      "firstname": "First Name",
-      "firstname.placeholder": "Your first name",
-      "lastname": "Last Name",
-      "lastname.placeholder": "Your last name",
+      "firstname": { "label": "First Name", "placeholder": "Your first name" },
+      "lastname": { "label": "Last Name", "placeholder": "Your last name" },
       "language": "Language",
       "button": "Save"
     },

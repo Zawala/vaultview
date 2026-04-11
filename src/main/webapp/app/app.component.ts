@@ -1,19 +1,17 @@
 import { computed, defineComponent, provide } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { storeToRefs } from 'pinia';
 import { useRoute } from 'vue-router';
 
 import { useLoginModal } from '@/account/login-modal';
-import LoginForm from '@/account/login-form/login-form.vue';
 import Ribbon from '@/core/ribbon/ribbon.vue';
 import AppSidebar from '@/core/app-sidebar/AppSidebar.vue';
 import AppHeader from '@/core/app-header/AppHeader.vue';
 import AppBackdrop from '@/core/backdrop/Backdrop.vue';
-import { useAlertService } from '@/shared/alert/alert.service';
+import { useAlertService, useToasts } from '@/shared/alert/alert.service';
 import { useSidebarProvider } from '@/composables/useSidebar';
 import '@/shared/config/dayjs';
 
-const AUTH_ROUTES = ['/login', '/register', '/account/activate', '/account/reset/request', '/account/reset/finish'];
+const AUTH_ROUTES = ['/login', '/register', '/account/activate', '/account/reset/request', '/account/reset/finish', '/forbidden'];
 
 export default defineComponent({
   compatConfig: { MODE: 3 },
@@ -23,7 +21,6 @@ export default defineComponent({
     'app-sidebar': AppSidebar,
     'app-header': AppHeader,
     'app-backdrop': AppBackdrop,
-    'login-form': LoginForm,
   },
   setup() {
     provide('alertService', useAlertService());
@@ -31,15 +28,17 @@ export default defineComponent({
     // Bootstrap the sidebar context so AppSidebar, AppHeader and Backdrop can inject it
     const { isExpanded, isHovered } = useSidebarProvider();
 
-    const { loginModalOpen } = storeToRefs(useLoginModal());
+    useLoginModal();
     const route = useRoute();
     const showSidebar = computed(() => !AUTH_ROUTES.includes(route.path));
 
+    const { toasts } = useToasts();
+
     return {
-      loginModalOpen,
       showSidebar,
       isExpanded,
       isHovered,
+      toasts,
       t$: useI18n().t,
     };
   },

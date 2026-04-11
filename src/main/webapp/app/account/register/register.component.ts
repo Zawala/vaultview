@@ -5,12 +5,18 @@ import { email, helpers, maxLength, minLength, required, sameAs } from '@vuelida
 import { useLoginModal } from '@/account/login-modal';
 import RegisterService from '@/account/register/register.service';
 import { EMAIL_ALREADY_USED_TYPE, LOGIN_ALREADY_USED_TYPE } from '@/constants';
+import FullScreenLayout from '@/core/layout/FullScreenLayout.vue';
+import CommonGridShape from '@/core/layout/CommonGridShape.vue';
 
 const loginPattern = helpers.regex(/^[a-zA-Z0-9!$&*+=?^_`{|}~.-]+@[a-zA-Z0-9-]+(?:\\.[a-zA-Z0-9-]+)*$|^[_.@A-Za-z0-9-]+$/);
 
 export default defineComponent({
   compatConfig: { MODE: 3 },
   name: 'Register',
+  components: {
+    FullScreenLayout,
+    CommonGridShape,
+  },
   validations() {
     return {
       registerAccount: {
@@ -57,6 +63,13 @@ export default defineComponent({
       password: undefined,
     });
 
+    const inputClass = (invalid: boolean, dirty: boolean) => {
+      if (!dirty) return 'border-gray-300 focus:border-brand-300 dark:border-gray-700 dark:focus:border-brand-800';
+      return invalid
+        ? 'border-error-300 focus:border-error-300 dark:border-error-700 dark:focus:border-error-700'
+        : 'border-success-300 focus:border-success-300 dark:border-success-700 dark:focus:border-success-700';
+    };
+
     return {
       showLogin,
       currentLanguage,
@@ -67,6 +80,7 @@ export default defineComponent({
       success,
       confirmPassword,
       registerAccount,
+      inputClass,
       v$: useVuelidate(),
       t$: useI18n().t,
     };

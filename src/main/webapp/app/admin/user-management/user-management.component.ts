@@ -29,9 +29,11 @@ export default defineComponent({
     const users: Ref<any[]> = ref([]);
     const totalItems = ref(0);
     const queryCount: Ref<number> = ref(null);
+    const showDeleteModal = ref(false);
 
     return {
       formatDate,
+      showDeleteModal,
       userManagementService,
       alertService,
       error,
@@ -129,14 +131,10 @@ export default defineComponent({
     },
     prepareRemove(instance): void {
       this.removeId = instance.login;
-      if (<any>this.$refs.removeUser) {
-        (<any>this.$refs.removeUser).show();
-      }
+      this.showDeleteModal = true;
     },
     closeDialog(): void {
-      if (<any>this.$refs.removeUser) {
-        (<any>this.$refs.removeUser).hide();
-      }
+      this.showDeleteModal = false;
     },
   },
 });

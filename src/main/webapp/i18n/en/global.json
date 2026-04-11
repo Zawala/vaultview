@@ -33,16 +33,11 @@
       "language": "Language"
     },
     "form": {
-      "username.label": "Username",
-      "username.placeholder": "Your username",
-      "currentpassword.label": "Current password",
-      "currentpassword.placeholder": "Current password",
-      "newpassword.label": "New password",
-      "newpassword.placeholder": "New password",
-      "confirmpassword.label": "New password confirmation",
-      "confirmpassword.placeholder": "Confirm the new password",
-      "email.label": "Email",
-      "email.placeholder": "Your email"
+      "username": { "label": "Username", "placeholder": "Your username" },
+      "currentpassword": { "label": "Current password", "placeholder": "Current password" },
+      "newpassword": { "label": "New password", "placeholder": "New password" },
+      "confirmpassword": { "label": "New password confirmation", "placeholder": "Confirm the new password" },
+      "email": { "label": "Email", "placeholder": "Your email" }
     },
     "messages": {
       "info": {
