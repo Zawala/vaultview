@@ -79,8 +79,19 @@ export default defineComponent({
         })
         .then(res => {
           this.isLoading = false;
-          this.users = res.data;
-          this.totalItems = Number(res.headers['x-total-count']);
+          let data = res.data;
+          if (typeof data === 'string') {
+            try {
+              data = JSON.parse(data);
+            } catch {
+              data = data
+                .split('\n')
+                .filter(line => line.trim().length > 0)
+                .map(line => JSON.parse(line));
+            }
+          }
+          this.users = Array.isArray(data) ? data : [];
+          this.totalItems = Number(res.headers['x-total-count']) || this.users.length;
           this.queryCount = this.totalItems;
         })
         .catch(() => {

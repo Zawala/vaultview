@@ -2,6 +2,24 @@
 
 A reactive Spring Boot + Vue 3 web application that serves as the client-facing portal for an ISO 20022 payments platform. It manages customer wallets, processes payment events from Kafka, maintains a double-entry ledger, and exposes a dashboard with aggregated wallet statistics.
 
+## Screenshots
+
+### Dashboard
+
+![Dashboard](images/dashboard.png)
+
+### Wallets
+
+![Wallets](images/wallets.png)
+
+### Transactions
+
+![Transactions](images/transactions.png)
+
+### Users
+
+![Users](images/image.png)
+
 ## Architecture Overview
 
 | Layer     | Technology                                    |
