@@ -63,7 +63,12 @@
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
-              <tr v-for="w in paged" :key="w.phoneNumber" class="hover:bg-gray-50 dark:hover:bg-white/[0.02] transition-colors">
+              <tr
+                v-for="w in paged"
+                :key="w.phoneNumber"
+                class="hover:bg-gray-50 dark:hover:bg-white/[0.02] transition-colors cursor-pointer"
+                @click="$router.push({ name: 'WalletDetail', params: { phoneNumber: w.phoneNumber } })"
+              >
                 <!-- Phone -->
                 <td class="py-3 pr-4">
                   <span class="font-mono text-sm font-medium text-gray-800 dark:text-white/90 tracking-wide">{{ w.phoneNumber }}</span>

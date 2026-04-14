@@ -24,6 +24,10 @@ public interface LedgerEntryRepository extends ReactiveCrudRepository<LedgerEntr
 
     Flux<LedgerEntry> findAllByOrderByCreatedAtDesc(Pageable pageable);
 
+    Flux<LedgerEntry> findAllByWalletPhoneNumberOrderByCreatedAtDesc(String walletPhoneNumber, Pageable pageable);
+
+    Mono<Long> countByWalletPhoneNumber(String walletPhoneNumber);
+
     Flux<LedgerEntry> findAllByCreatedAtGreaterThanEqual(Instant start);
 
     Mono<Long> countByEntryType(LedgerEntryType entryType);

@@ -3,6 +3,7 @@ import { createRouter as createVueRouter, createWebHistory } from 'vue-router';
 const Home = () => import('@/dashboard/Dashboard.vue');
 const Error = () => import('@/core/error/error.vue');
 const WalletsPage = () => import('@/wallets/WalletsPage.vue');
+const WalletDetailPage = () => import('@/wallets/WalletDetailPage.vue');
 const LedgerEntriesPage = () => import('@/ledger/LedgerEntriesPage.vue');
 import account from '@/router/account';
 import admin from '@/router/admin';
@@ -31,6 +32,7 @@ export const createRouter = () =>
         meta: { error404: true },
       },
       { path: '/wallets', name: 'Wallets', component: WalletsPage },
+      { path: '/wallets/:phoneNumber', name: 'WalletDetail', component: WalletDetailPage },
       {
         path: '/transactions',
         name: 'Transactions',

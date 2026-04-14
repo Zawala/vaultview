@@ -100,6 +100,43 @@ public class LedgerEntryResource {
         return ledgerEntryRepository.count();
     }
 
+    /**
+     * {@code GET /api/ledger/entries/wallet/{phoneNumber}} — paginated ledger entries for a
+     * specific wallet, newest-first.
+     */
+    @GetMapping("/entries/wallet/{phoneNumber}")
+    public Flux<LedgerEntryDetail> getEntriesForWallet(
+        @org.springframework.web.bind.annotation.PathVariable String phoneNumber,
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "20") int size
+    ) {
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.min(Math.max(size, 1), 100);
+        return ledgerEntryRepository
+            .findAllByWalletPhoneNumberOrderByCreatedAtDesc(phoneNumber, PageRequest.of(safePage, safeSize))
+            .map(e -> {
+                BigDecimal amount = decryptSafe(e.getEncryptedAmount());
+                BigDecimal balanceAfter = decryptSafe(e.getEncryptedBalanceAfter());
+                return new LedgerEntryDetail(
+                    e.getId(),
+                    e.getWalletPhoneNumber(),
+                    e.getEntryType().name(),
+                    e.getCurrency().name(),
+                    e.getDirection().name(),
+                    amount,
+                    balanceAfter,
+                    e.getReferenceId() != null ? e.getReferenceId() : e.getIdempotencyKey(),
+                    e.getCreatedAt()
+                );
+            });
+    }
+
+    /** {@code GET /api/ledger/count/wallet/{phoneNumber}} — entry count for a specific wallet. */
+    @GetMapping("/count/wallet/{phoneNumber}")
+    public Mono<Long> countForWallet(@org.springframework.web.bind.annotation.PathVariable String phoneNumber) {
+        return ledgerEntryRepository.countByWalletPhoneNumber(phoneNumber);
+    }
+
     private BigDecimal decryptSafe(String encrypted) {
         try {
             return encryptionService.decrypt(encrypted);

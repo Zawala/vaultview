@@ -1,5 +1,7 @@
 # Client Portal
 
+![VaultView](VaultView.png)
+
 A reactive Spring Boot + Vue 3 web application that serves as the client-facing portal for an ISO 20022 payments platform. It manages customer wallets, processes payment events from Kafka, maintains a double-entry ledger, and exposes a dashboard with aggregated wallet statistics.
 
 ## Screenshots
@@ -11,6 +13,10 @@ A reactive Spring Boot + Vue 3 web application that serves as the client-facing 
 ### Wallets
 
 ![Wallets](images/wallets.png)
+
+### Wallet Details
+
+![Wallet Details](images/wallet-details.png)
 
 ### Transactions
 
